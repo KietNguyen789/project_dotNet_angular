@@ -129,8 +129,8 @@ namespace authen.system.web.Controller
                     new Claim(ClaimTypes.Gender, user.gender.ToString()),
                     new Claim(ClaimTypes.DateOfBirth,user.date_of_birth.ToString())
                 }),
-                Issuer = _appsetting.Issuer,
-                Audience = _appsetting.Audience,
+                // Issuer = _appsetting.Issuer,
+                // Audience = _appsetting.Audience,
                 Expires = DateTime.Now.AddMinutes(settings.GetValue<double>("ExpireMinutes")),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
             };
