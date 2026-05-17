@@ -66,6 +66,10 @@ namespace authen.system.web.Controller
                 var model = JsonConvert.DeserializeObject<sys_user_model>(json.ToString());
                 byte[] passwordHash, passwordSalt;
                 CreatePasswordHash(model.password, out passwordHash, out passwordSalt);
+                // Map các field từ model vào db entity trước khi insert
+                model.db.Username = model.username;
+                model.db.email = model.email;
+                model.db.fullName = model.fullName;
                 model.db.PasswordSalt = passwordSalt;
                 model.db.PasswordHash = passwordHash;
                 await _repo._context.sys_user_col.InsertOneAsync(model.db);

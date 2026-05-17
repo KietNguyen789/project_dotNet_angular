@@ -14,8 +14,13 @@ namespace authen.extensions
 
             if (redisConfig.Enable)
             {
-                services.AddSingleton<IConnectionMultiplexer>(
-                    ConnectionMultiplexer.Connect(redisConfig.ConnectionString));
+                // Dùng factory (lambda) để tránh crash khi Redis chưa sẵn sàng lúc startup
+                services.AddSingleton<IConnectionMultiplexer>(_ =>
+                {
+                    var opts = ConfigurationOptions.Parse(redisConfig.ConnectionString);
+                    opts.AbortOnConnectFail = false;
+                    return ConnectionMultiplexer.Connect(opts);
+                });
 
                 services.AddStackExchangeRedisCache(options =>
                 {
@@ -26,7 +31,7 @@ namespace authen.extensions
             else
             {
                 services.AddDistributedMemoryCache();
-                services.AddSingleton<IConnectionMultiplexer>(sp =>
+                services.AddSingleton<IConnectionMultiplexer>(_ =>
                     ConnectionMultiplexer.Connect("localhost:6379,abortConnect=false"));
             }
 
