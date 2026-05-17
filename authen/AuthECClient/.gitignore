@@ -11,7 +11,7 @@
 /node_modules
 
 # environment files with secrets
-/src/environments/environment.prod.ts
+# /src/environments/environment.prod.ts
 
 # profiling files
 chrome-profiler-events*.json
