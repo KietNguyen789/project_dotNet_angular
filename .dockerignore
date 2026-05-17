@@ -1,0 +1,23 @@
+# Node modules (sẽ được cài lại trong container)
+**/node_modules/
+**/npm-debug.log
+
+# .NET build artifacts
+**/bin/
+**/obj/
+
+# Visual Studio
+**/.vs/
+*.user
+*.suo
+
+# Git
+.git/
+.gitignore
+
+# Docker files (không cần copy vào image)
+docker-compose*.yml
+.dockerignore
+
+# Angular dist (sẽ được build trong container)
+**/dist/

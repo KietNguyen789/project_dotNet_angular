@@ -1,21 +1,42 @@
-# Sử dụng SDK của .NET để build ứng dụng
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build-env
-WORKDIR /App
+# Stage 1: Build Angular 12 frontend
+FROM node:14-alpine AS angular-build
+WORKDIR /app
+COPY authen/AuthECClient/package*.json ./
+RUN npm ci --legacy-peer-deps
+COPY authen/AuthECClient/ ./
+RUN npx ng build --configuration production --output-path /dist
 
-# Copy toàn bộ mã nguồn vào trong Docker
+# Stage 2: Build .NET 8 backend
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS dotnet-build
+WORKDIR /src
+
+# Copy project files trước để tận dụng Docker layer cache khi restore
+COPY authen.sln ./
+COPY authen/authen.csproj authen/
+COPY authen.system.web/authen.system.web.csproj authen.system.web/
+COPY authen.common.web/authen.common.web.csproj authen.common.web/
+COPY authen.common/authen.common.csproj authen.common/
+COPY authen.common.data/authen.common.data.csproj authen.common.data/
+COPY authen.Database/authen.Database.csproj authen.Database/
+COPY system/authen.system.data/authen.system.data.csproj system/authen.system.data/
+
+RUN dotnet restore authen.sln
+
+# Copy toàn bộ source code
 COPY . ./
 
-# Restore các thư viện và build dự án chính (thư mục authen)
-RUN dotnet restore authen/authen.csproj
-RUN dotnet publish authen/authen.csproj -c Release -o out
+# Copy Angular build output vào wwwroot để ASP.NET serve static files
+COPY --from=angular-build /dist/ authen/wwwroot/
 
-# Sử dụng môi trường runtime của .NET để chạy
+RUN dotnet publish authen/authen.csproj -c Release -o /app/publish --no-restore
+
+# Stage 3: Runtime image (nhỏ gọn hơn SDK)
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
-WORKDIR /App
-COPY --from=build-env /App/out .
+WORKDIR /app
+COPY --from=dotnet-build /app/publish .
 
-# Mở cổng 8080 (hoặc cổng Render yêu cầu)
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_ENVIRONMENT=Production
 
 ENTRYPOINT ["dotnet", "authen.dll"]
