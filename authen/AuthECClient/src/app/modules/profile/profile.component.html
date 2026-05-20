@@ -1,0 +1,80 @@
+<div class="page-wrapper">
+  <div class="page-inner">
+    <div class="loading-row" *ngIf="loading"><span class="spinner"></span> Loading profile...</div>
+
+    <div class="profile-layout" *ngIf="!loading && profile">
+      <!-- Sidebar card -->
+      <div class="profile-card">
+        <div class="avatar-lg">{{ (profile.fullName || profile.email || '?')[0].toUpperCase() }}</div>
+        <h2 class="profile-name">{{ profile.fullName || '—' }}</h2>
+        <p class="profile-email">{{ profile.email }}</p>
+        <span class="role-badge" [class.admin]="profile.role === 'Admin'">{{ profile.role }}</span>
+        <div class="profile-meta">
+          <div class="meta-item"><span class="meta-label">Joined</span><span>{{ profile.createdAt | date:'dd/MM/yyyy' }}</span></div>
+          <div class="meta-item"><span class="meta-label">Last login</span><span>{{ (profile.lastLoginAt | date:'dd/MM/yyyy HH:mm') || '—' }}</span></div>
+          <div class="meta-item"><span class="meta-label">Status</span>
+            <span class="status-badge" [class.active]="profile.isActive">{{ profile.isActive ? 'Active' : 'Banned' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit panel -->
+      <div class="edit-panel">
+        <div class="tabs">
+          <button [class.active]="activeTab === 'info'" (click)="activeTab = 'info'">Edit Info</button>
+          <button [class.active]="activeTab === 'password'" (click)="activeTab = 'password'">Change Password</button>
+        </div>
+
+        <!-- Profile form -->
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" *ngIf="activeTab === 'info'">
+          <div class="field">
+            <label>Full Name</label>
+            <input formControlName="fullName" placeholder="Your full name" />
+            <span class="hint" *ngIf="pf['fullName'].touched && pf['fullName'].errors?.['required']">Required.</span>
+          </div>
+
+          <div class="field">
+            <label>Gender</label>
+            <select formControlName="gender">
+              <option [value]="1">Male</option>
+              <option [value]="0">Female</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Date of Birth</label>
+            <input type="date" formControlName="date_of_birth" />
+          </div>
+
+          <button type="submit" [disabled]="savingProfile || profileForm.invalid">
+            {{ savingProfile ? 'Saving...' : 'Save Changes' }}
+          </button>
+        </form>
+
+        <!-- Password form -->
+        <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" *ngIf="activeTab === 'password'">
+          <div class="field">
+            <label>Current Password</label>
+            <input type="password" formControlName="currentPassword" placeholder="••••••••" />
+          </div>
+
+          <div class="field">
+            <label>New Password</label>
+            <input type="password" formControlName="newPassword" placeholder="••••••••" />
+            <span class="hint" *ngIf="pwf['newPassword'].touched && pwf['newPassword'].errors?.['minlength']">At least 6 characters.</span>
+          </div>
+
+          <div class="field">
+            <label>Confirm New Password</label>
+            <input type="password" formControlName="confirmPassword" placeholder="••••••••" />
+            <span class="hint" *ngIf="passwordForm.errors?.['mismatch'] && pwf['confirmPassword'].touched">Passwords do not match.</span>
+          </div>
+
+          <button type="submit" [disabled]="savingPassword || passwordForm.invalid">
+            {{ savingPassword ? 'Changing...' : 'Change Password' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

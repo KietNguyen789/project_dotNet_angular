@@ -1,11 +1,13 @@
 using authen.common.BaseClass;
-using authen.system.web.MenuAndRole;
 using authen.extensions;
+using authen.system.web.MenuAndRole;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ── Module controller registry ───────────────────────────────────────────────
-ListController.list = [..SystemListController.list_controller];
+// ── Controller registry ──────────────────────────────────────────────────────
+ListController.list = [.. SystemListController.list_controller];
 foreach (var controller in SystemListController.list_controller)
 {
     ListController.list_public.AddRange(controller.list_controller_action_public);
@@ -13,25 +15,43 @@ foreach (var controller in SystemListController.list_controller)
 }
 builder.Services.AddSingleton(ListController.list_public);
 
-// ── Service registrations ────────────────────────────────────────────────────
+// ── Services ─────────────────────────────────────────────────────────────────
 builder.Services.InstallerServiceInAssembly(builder.Configuration);
-
 builder.Services
-    // add System service likes: controller
     .addSystemServices(builder.Configuration)
-    // config JWT service
     .addJWTService(builder.Configuration)
-    // Config CORS with Angular
     .addCorsService()
-    // Config MongoDB
     .addMongoDBService(builder.Configuration)
-    .addCacheService(builder.Configuration);
+    .addCacheService(builder.Configuration)
+    .addSwaggerServices();
 
-// ── Middleware pipeline ──────────────────────────────────────────────────────
+// ── Rate limiting (brute-force protection on auth endpoints) ─────────────────
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddSlidingWindowLimiter("auth", opt =>
+    {
+        opt.PermitLimit = 10;
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.SegmentsPerWindow = 6;
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 0;
+    });
+    options.RejectionStatusCode = 429;
+});
+
+// ── Pipeline ─────────────────────────────────────────────────────────────────
 var app = builder.Build();
 
+app.UseSwagger();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Authentication API v1");
+    c.RoutePrefix = "swagger";
+    c.DocumentTitle = "Auth API Docs";
+});
+
 app.UseCors("AllowAngular");
-app.UseHttpsRedirection();
+app.UseRateLimiter();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseAuthentication();
@@ -42,7 +62,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller}.ctr/{action=Index}/{id?}");
 app.MapFallbackToFile("index.html");
-
-
 
 app.Run();

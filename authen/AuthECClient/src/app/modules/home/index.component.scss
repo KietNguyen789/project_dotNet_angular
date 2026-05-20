@@ -1,5 +1,46 @@
 @import '../../../styles';
 
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+
+  > div { display: flex; align-items: center; gap: 0.75rem; }
+}
+
+.search-input {
+  padding: 0.5rem 0.9rem; border: 1.5px solid #d1d5db; border-radius: 10px;
+  font-size: 0.88rem; outline: none; min-width: 220px;
+  &:focus { border-color: #4f46e5; }
+}
+
+.role-pill {
+  font-size: 0.73rem; font-weight: 700; padding: 0.18rem 0.55rem;
+  border-radius: 999px; background: #ede9fe; color: #4f46e5; text-transform: uppercase;
+  &.admin { background: #fef3c7; color: #92400e; }
+}
+
+.status-dot {
+  font-size: 0.8rem; font-weight: 600; color: #991b1b;
+  &::before { content: '●'; margin-right: 4px; font-size: 0.55rem; }
+  &.active { color: #065f46; }
+}
+
+.pagination {
+  display: flex; gap: 0.4rem; justify-content: center; margin-top: 1.5rem;
+
+  button {
+    width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid #e5e7eb;
+    background: #fff; color: #374151; font-size: 0.85rem; cursor: pointer; transition: all 0.15s;
+    &:hover:not(:disabled):not(.current) { border-color: #4f46e5; color: #4f46e5; }
+    &.current { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+  }
+}
+
 .page-wrapper {
   display: flex;
   align-items: flex-start;

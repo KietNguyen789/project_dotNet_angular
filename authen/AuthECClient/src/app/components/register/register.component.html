@@ -2,33 +2,43 @@
   <div class="auth-card">
     <h2>Create Account</h2>
 
-    <div class="alert success" *ngIf="successMsg">{{ successMsg }}</div>
-    <div class="alert error" *ngIf="errorMsg">{{ errorMsg }}</div>
-
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <div class="field">
         <label>Full Name</label>
-        <input type="text" formControlName="fullName" placeholder="John Doe" />
-        <span class="hint" *ngIf="f['fullName'].touched && f['fullName'].errors?.required">Full name is required.</span>
-        <span class="hint" *ngIf="f['fullName'].touched && f['fullName'].errors?.minlength">At least 2 characters.</span>
+        <input formControlName="fullName" placeholder="John Doe" />
+        <span class="hint" *ngIf="f['fullName'].touched && f['fullName'].errors?.['required']">Required.</span>
+        <span class="hint" *ngIf="f['fullName'].touched && f['fullName'].errors?.['minlength']">Min 2 characters.</span>
       </div>
 
       <div class="field">
         <label>Email</label>
         <input type="email" formControlName="email" placeholder="you@example.com" />
-        <span class="hint" *ngIf="f['email'].touched && f['email'].errors?.required">Email is required.</span>
-        <span class="hint" *ngIf="f['email'].touched && f['email'].errors?.email">Enter a valid email.</span>
+        <span class="hint" *ngIf="f['email'].touched && f['email'].errors?.['required']">Required.</span>
+        <span class="hint" *ngIf="f['email'].touched && f['email'].errors?.['email']">Invalid email.</span>
       </div>
 
       <div class="field">
         <label>Password</label>
         <input type="password" formControlName="password" placeholder="••••••••" />
-        <span class="hint" *ngIf="f['password'].touched && f['password'].errors?.required">Password is required.</span>
-        <span class="hint" *ngIf="f['password'].touched && f['password'].errors?.minlength">At least 6 characters.</span>
+        <span class="hint" *ngIf="f['password'].touched && f['password'].errors?.['minlength']">Min 6 characters.</span>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Gender</label>
+          <select formControlName="gender">
+            <option [value]="1">Male</option>
+            <option [value]="0">Female</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Date of Birth</label>
+          <input type="date" formControlName="date_of_birth" />
+        </div>
       </div>
 
       <button type="submit" [disabled]="loading">
-        {{ loading ? 'Registering...' : 'Sign Up' }}
+        {{ loading ? 'Creating account...' : 'Sign Up' }}
       </button>
     </form>
 

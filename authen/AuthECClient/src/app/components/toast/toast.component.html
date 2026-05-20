@@ -1,0 +1,6 @@
+<div class="toast-container">
+  <div class="toast" *ngFor="let t of toasts" [class]="t.type" (click)="dismiss(t.id)">
+    <span class="icon">{{ t.type === 'success' ? '✓' : t.type === 'error' ? '✕' : 'ℹ' }}</span>
+    <span class="msg">{{ t.message }}</span>
+  </div>
+</div>

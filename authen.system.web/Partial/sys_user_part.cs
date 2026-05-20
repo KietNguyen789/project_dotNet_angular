@@ -1,13 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using authen.common.data.Models;
 
 namespace authen.system.web.Controller
 {
-
     partial class sys_userController
     {
         public static ControllerAppModel declare = new ControllerAppModel()
@@ -29,26 +23,15 @@ namespace authen.system.web.Controller
             list_controller_action_public = new List<string>()
             {
                 "sys_user;Authenticate",
-                 "sys_user;sign_up",
-                  "sys_user;getListUse",
-                 
-
+                "sys_user;sign_up",
+                "sys_user;refresh_token",
+                "sys_user;getListUse",
+                "sys_user;dashboard",
             },
             list_controller_action_publicNonLogin = new List<string>()
             {
-                "sys_user;generate_token",
-
+                "sys_user;logout",
             },
         };
-        //  private bool checkModelStateCreate(sys_user_model item)
-        //{
-        //    return checkModelStateCreateEdit(ActionEnumForm.create, item);
-        //}
-
-        //private bool checkModelStateEdit(sys_user_model item)
-        //{
-        //    return checkModelStateCreateEdit(ActionEnumForm.edit, item);
-        //}
-    
-}
+    }
 }

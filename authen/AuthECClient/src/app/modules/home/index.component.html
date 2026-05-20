@@ -1,45 +1,53 @@
 <div class="page-wrapper">
   <div class="page-card">
     <div class="page-header">
-      <h2>User List</h2>
-      <span class="badge" *ngIf="!loading">{{ users.length }} users</span>
+      <div>
+        <h2>User List</h2>
+        <span class="badge" *ngIf="!loading">{{ total }} users</span>
+      </div>
+      <input class="search-input" placeholder="🔍  Search name, email..."
+        (input)="onSearch($any($event.target).value)" />
     </div>
 
     <div class="alert error" *ngIf="errorMsg">{{ errorMsg }}</div>
-
-    <div class="loading-row" *ngIf="loading">
-      <span class="spinner"></span> Loading...
-    </div>
+    <div class="loading-row" *ngIf="loading"><span class="spinner"></span> Loading...</div>
 
     <div class="table-wrapper" *ngIf="!loading && users.length > 0">
       <table>
         <thead>
           <tr>
-            <th>#</th>
-            <th>Full Name</th>
-            <th>Username</th>
-            <th>Email</th>
-            <th>Gender</th>
-            <th>Date of Birth</th>
+            <th>#</th><th>Full Name</th><th>Email</th><th>Gender</th>
+            <th>Role</th><th>Status</th><th>Joined</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let user of users; let i = index">
-            <td class="idx">{{ i + 1 }}</td>
-            <td><strong>{{ user.fullName }}</strong></td>
-            <td>{{ user.username }}</td>
+            <td class="idx">{{ (page - 1) * pageSize + i + 1 }}</td>
+            <td><strong>{{ user.fullName || '—' }}</strong></td>
             <td>{{ user.email }}</td>
             <td>
               <span class="chip" [class.male]="user.gender === 1" [class.female]="user.gender !== 1">
                 {{ user.gender === 1 ? 'Male' : 'Female' }}
               </span>
             </td>
-            <td>{{ user.date_of_birth | date:'dd/MM/yyyy' }}</td>
+            <td><span class="role-pill" [class.admin]="user.role === 'Admin'">{{ user.role }}</span></td>
+            <td>
+              <span class="status-dot" [class.active]="user.isActive">
+                {{ user.isActive ? 'Active' : 'Banned' }}
+              </span>
+            </td>
+            <td>{{ user.createdAt | date:'dd/MM/yyyy' }}</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <p class="empty-msg" *ngIf="!loading && users.length === 0 && !errorMsg">No users found.</p>
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="onPage(page - 1)" [disabled]="page === 1">‹</button>
+      <button *ngFor="let p of pages" (click)="onPage(p)" [class.current]="p === page">{{ p }}</button>
+      <button (click)="onPage(page + 1)" [disabled]="page === totalPages">›</button>
+    </div>
   </div>
 </div>

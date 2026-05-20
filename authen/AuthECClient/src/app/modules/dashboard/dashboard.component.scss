@@ -1,0 +1,81 @@
+@import '../../../styles';
+
+.page-wrapper { padding: 2rem 1rem; }
+.page-inner { max-width: 900px; margin: 0 auto; }
+
+.page-title { font-size: 1.7rem; color: #1a1a2e; margin-bottom: 0.25rem; }
+.page-sub { color: #6b7280; font-size: 0.9rem; margin-bottom: 2rem; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+
+  &.primary  { background: #ede9fe; }
+  &.success  { background: #d1fae5; }
+  &.warning  { background: #fef3c7; }
+  &.info     { background: #dbeafe; }
+
+  .stat-icon { font-size: 2rem; }
+  .stat-body { display: flex; flex-direction: column; }
+  .stat-value { font-size: 2rem; font-weight: 800; color: #1a1a2e; line-height: 1; }
+  .stat-label { font-size: 0.8rem; font-weight: 600; color: #6b7280; margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.05em; }
+}
+
+.gender-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+
+  h3 { font-size: 1rem; color: #374151; margin-bottom: 1rem; }
+}
+
+.gender-bar {
+  height: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  background: #f3f4f6;
+  margin-bottom: 0.75rem;
+
+  .bar-male   { background: #3b82f6; transition: width 0.6s ease; }
+  .bar-female { background: #ec4899; transition: width 0.6s ease; }
+}
+
+.gender-legend {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.85rem;
+  color: #374151;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+  }
+  &.male .dot   { background: #3b82f6; }
+  &.female .dot { background: #ec4899; }
+}
+
+.loading-row { display: flex; align-items: center; gap: 0.6rem; color: #666; padding: 2rem 0; }
+.spinner {
+  width: 18px; height: 18px; border: 2.5px solid #e0e0e0;
+  border-top-color: #4f46e5; border-radius: 50%;
+  animation: spin 0.7s linear infinite; display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

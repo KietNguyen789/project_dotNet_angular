@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using MongoDB.Driver;
+﻿using MongoDB.Driver;
 using authen.Database.System;
 
 namespace authen.Database.Mongodb.Collection
@@ -14,12 +9,21 @@ namespace authen.Database.Mongodb.Collection
 
         public MongoDBContext(IMongoDatabase database)
         {
-            // take database inject from program.cs
-            // when the app start, this table will create when the insertOneAsync is performed
             _database = database;
             sys_user_col = database.GetCollection<User>("Users");
+            refreshToken_col = database.GetCollection<RefreshToken>("RefreshTokens");
+
+            // Index: RefreshToken tìm theo token string
+            var tokenIndex = Builders<RefreshToken>.IndexKeys.Ascending(x => x.token);
+            refreshToken_col.Indexes.CreateOne(new CreateIndexModel<RefreshToken>(tokenIndex));
+
+            // Index: tìm user theo email nhanh hơn
+            var emailIndex = Builders<User>.IndexKeys.Ascending(x => x.email);
+            sys_user_col.Indexes.CreateOne(new CreateIndexModel<User>(emailIndex,
+                new CreateIndexOptions { Unique = true, Sparse = true }));
         }
 
         public readonly IMongoCollection<User> sys_user_col;
+        public readonly IMongoCollection<RefreshToken> refreshToken_col;
     }
 }

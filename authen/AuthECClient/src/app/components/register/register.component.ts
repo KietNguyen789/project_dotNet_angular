@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-register',
@@ -10,44 +11,38 @@ import { AuthService } from '../../services/auth.service';
 })
 export class RegisterComponent {
   form: FormGroup;
-  errorMsg = '';
-  successMsg = '';
   loading = false;
 
-  constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {
+  constructor(
+    private fb: FormBuilder,
+    private auth: AuthService,
+    private router: Router,
+    private toast: ToastService
+  ) {
     this.form = this.fb.group({
       fullName: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
+      gender: [1],
+      date_of_birth: ['']
     });
   }
 
   get f() { return this.form.controls; }
 
-  onSubmit(): void {
+  onSubmit() {
     if (this.form.invalid) return;
     this.loading = true;
-    this.errorMsg = '';
-    const { fullName, email, password } = this.form.value;
-    this.auth.register({
-      username: email,
-      password,
-      fullName,
-      email,
-      db: {
-        Username: email,
-        fullName,
-        email
-      }
-    }).subscribe({
+    const { fullName, email, password, gender, date_of_birth } = this.form.value;
+    this.auth.register({ username: email, password, fullName, email, gender, date_of_birth }).subscribe({
       next: () => {
         this.loading = false;
-        this.successMsg = 'Registration successful! Redirecting to login...';
-        setTimeout(() => this.router.navigate(['/login']), 1500);
+        this.toast.success('Registration successful! Please log in.');
+        this.router.navigate(['/login']);
       },
-      error: (err) => {
+      error: err => {
         this.loading = false;
-        this.errorMsg = err?.error?.message || 'Registration failed. Please try again.';
+        this.toast.error(err?.error?.message || 'Registration failed.');
       }
     });
   }

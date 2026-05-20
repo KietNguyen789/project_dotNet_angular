@@ -1,48 +1,14 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, CanActivateChild, CanLoad, Route, Router, RouterStateSnapshot, UrlSegment, UrlTree } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { CanActivate, Router } from '@angular/router';
 import { AuthService } from '../auth.service';
-import { switchMap } from 'rxjs/operators';
 
-@Injectable({
-    providedIn: 'root'
-})
-export class AuthGuard implements CanActivate, CanActivateChild, CanLoad {
-    constructor(
-        private _authService: AuthService,
-        private _router: Router
-    ) {
-    }
-    canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> | Promise<boolean> | boolean {
-        const redirectUrl = '/';
-        return this._check(redirectUrl);
-    }
-    canActivateChild(childRoute: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-        const redirectUrl = '/';
-        return this._check(redirectUrl);
-    }
-    canLoad(route: Route, segments: UrlSegment[]): Observable<boolean> | Promise<boolean> | boolean {
-        return this._check('/');
-    }
-    private _check(redirectURL: string): Observable<boolean> {
-        // Check the authentication status
-        return this._authService.isLogin()
-            .pipe(
-                switchMap((authenticated) => {
-                    console.log(authenticated);
+@Injectable({ providedIn: 'root' })
+export class AuthGuard implements CanActivate {
+  constructor(private auth: AuthService, private router: Router) {}
 
-                    // If the user is not authenticated...
-                    if (!authenticated) {
-
-                        this._router.navigate(['login'], { queryParams: { redirectURL } });
-
-                        // Prevent the access
-                        return of(false);
-                    }
-
-                    // Allow the access
-                    return of(true);
-                })
-            );
-    }
+  canActivate(): boolean {
+    if (this.auth.isLoggedIn()) return true;
+    this.router.navigate(['/login']);
+    return false;
+  }
 }

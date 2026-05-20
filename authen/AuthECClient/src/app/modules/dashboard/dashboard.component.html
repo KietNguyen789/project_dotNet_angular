@@ -1,0 +1,62 @@
+<div class="page-wrapper">
+  <div class="page-inner">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub">System overview at a glance</p>
+
+    <div class="loading-row" *ngIf="loading">
+      <span class="spinner"></span> Loading stats...
+    </div>
+
+    <div class="alert error" *ngIf="error">{{ error }}</div>
+
+    <div class="stats-grid" *ngIf="stats">
+      <div class="stat-card primary">
+        <div class="stat-icon">👥</div>
+        <div class="stat-body">
+          <span class="stat-value">{{ stats.totalUsers }}</span>
+          <span class="stat-label">Total Users</span>
+        </div>
+      </div>
+
+      <div class="stat-card success">
+        <div class="stat-icon">✅</div>
+        <div class="stat-body">
+          <span class="stat-value">{{ stats.activeUsers }}</span>
+          <span class="stat-label">Active Users</span>
+        </div>
+      </div>
+
+      <div class="stat-card warning">
+        <div class="stat-icon">🛡️</div>
+        <div class="stat-body">
+          <span class="stat-value">{{ stats.adminCount }}</span>
+          <span class="stat-label">Admins</span>
+        </div>
+      </div>
+
+      <div class="stat-card info">
+        <div class="stat-icon">🆕</div>
+        <div class="stat-body">
+          <span class="stat-value">{{ stats.newUsersToday }}</span>
+          <span class="stat-label">New Today</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gender-card" *ngIf="stats && stats.totalUsers > 0">
+      <h3>Gender Distribution</h3>
+      <div class="gender-bar">
+        <div class="bar-male" [style.width.%]="malePercent" title="Male"></div>
+        <div class="bar-female" [style.width.%]="femalePercent" title="Female"></div>
+      </div>
+      <div class="gender-legend">
+        <span class="legend-item male">
+          <span class="dot"></span> Male — {{ stats.maleCount }} ({{ malePercent }}%)
+        </span>
+        <span class="legend-item female">
+          <span class="dot"></span> Female — {{ stats.femaleCount }} ({{ femalePercent }}%)
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

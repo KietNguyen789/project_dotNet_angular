@@ -1,61 +1,35 @@
-﻿using authen.common.BaseClass;
-using authen.common.data.Models;
+using authen.common.BaseClass;
+using authen.common.Helpers;
 using authen.Database.Mongodb.Collection;
 using authen.system.data.DataAccess;
 using authen.system.data.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using System.Text.Json.Serialization;
-using System.Threading.Tasks;
-using authen.common.Helpers;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using MongoDB.Driver;
-using authen.common.Attributes;
 
 namespace authen.system.web.Controller
 {
-
-
     [ApiController]
     public partial class sys_userController : BaseAuthenticationController
     {
-        private readonly IConfiguration _config;
+        private readonly MongoDBContext _context;
+        private readonly sys_user_repo _repo;
+        private readonly AppSettings _appsetting;
 
-        public MongoDBContext _context;
-
-        public sys_user_repo _repo;
-        public AppSettings _appsetting;
-
-        public sys_userController(IConfiguration config, MongoDBContext context, IOptions<AppSettings> appsetting)
+        public sys_userController(MongoDBContext context, IOptions<AppSettings> appsetting)
         {
-            _config = config;
             _context = context;
             _appsetting = appsetting.Value;
             _repo = new sys_user_repo(context);
         }
 
-
-
-        [HttpGet]
-        [Authorize]
-        [CacheAttribute(100)]
-        public async Task<IActionResult> getListUse()
-        {
-            var users = _repo._context.sys_user_col.AsQueryable()
-                .Select(u => new { u.id, u.Username, u.fullName, u.email, u.gender, u.date_of_birth })
-                .ToList();
-            return Ok(users);
-        }
+        // ── Auth ───────────────────────────────────────────────────────────────
 
         [AllowAnonymous]
         [HttpPost]
@@ -64,139 +38,252 @@ namespace authen.system.web.Controller
             try
             {
                 var model = JsonConvert.DeserializeObject<sys_user_model>(json.ToString());
-                byte[] passwordHash, passwordSalt;
-                CreatePasswordHash(model.password, out passwordHash, out passwordSalt);
-                // Map các field từ model vào db entity trước khi insert
-                model.db.Username = model.username;
+
+                if (_repo.GetByEmail(model.email) != null)
+                    return BadRequest(new { message = "Email already exists." });
+
+                CreatePasswordHash(model.password, out var hash, out var salt);
+
+                model.db.Username = model.username ?? model.email;
                 model.db.email = model.email;
                 model.db.fullName = model.fullName;
-                model.db.PasswordSalt = passwordSalt;
-                model.db.PasswordHash = passwordHash;
-                await _repo._context.sys_user_col.InsertOneAsync(model.db);
-                return Ok(model);
+                model.db.gender = model.gender;
+                model.db.date_of_birth = model.date_of_birth;
+                model.db.PasswordHash = hash;
+                model.db.PasswordSalt = salt;
+                model.db.role = "User";
+                model.db.isActive = true;
+                model.db.createdAt = DateTime.UtcNow;
+
+                await _context.sys_user_col.InsertOneAsync(model.db);
+                return Ok(new { message = "Registration successful." });
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(new { message = ex.Message });
             }
-
         }
-
 
         [AllowAnonymous]
         [HttpPost]
-        public IActionResult Authenticate([FromBody] JObject json)
+        public async Task<IActionResult> Authenticate([FromBody] JObject json)
         {
-            var model = JsonConvert.DeserializeObject<sys_user_model>(json.ToString());
-            var user = _repo.getElementById(model.email);
-            var settings = _config.GetSection("AppSettings");
-            if (model.password == null || model.password.Trim() == "")
+            try
             {
-                ModelState.AddModelError("password", "Password is required");
-            }
-            if (model.email == null || model.email.Trim() == "")
-            {
-                ModelState.AddModelError("username", "Username is required");
-            }
+                var model = JsonConvert.DeserializeObject<sys_user_model>(json.ToString());
+                var user = _repo.GetByEmail(model.email);
 
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            if (user == null)
-            {
-                ModelState.AddModelError("username", "user doesn't sign in");
-            }
-            else
-            {
+                if (user == null)
+                    return BadRequest(new { message = "Email does not exist." });
+                if (!user.isActive)
+                    return BadRequest(new { message = "Account is banned." });
                 if (!VerifyPasswordHash(model.password, user.PasswordHash, user.PasswordSalt))
+                    return BadRequest(new { message = "Incorrect password." });
+
+                await _repo.UpdateLastLogin(user.id);
+
+                var accessToken = GenerateAccessToken(user);
+                var refreshToken = await _repo.CreateRefreshToken(user.id);
+
+                return Ok(new TokenResponseDto
                 {
-                    ModelState.AddModelError("password", "Password is incorrect");
-                }
+                    accessToken = accessToken,
+                    refreshToken = refreshToken.token,
+                    user = sys_user_repo.ToDto(user)
+                });
             }
-
-            if (!ModelState.IsValid)
+            catch (Exception ex)
             {
-                return generateError();
+                return BadRequest(new { message = ex.Message });
             }
+        }
 
+        [AllowAnonymous]
+        [HttpPost]
+        public async Task<IActionResult> refresh_token([FromBody] JObject json)
+        {
+            var tokenStr = json["refreshToken"]?.ToString();
+            if (string.IsNullOrEmpty(tokenStr))
+                return BadRequest(new { message = "Refresh token required." });
 
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.UTF8.GetBytes(_appsetting.SecretKey);
-            var tokenDescriptor = new SecurityTokenDescriptor
+            var stored = _repo.GetRefreshToken(tokenStr);
+            if (stored == null)
+                return Unauthorized(new { message = "Invalid or expired refresh token." });
+
+            var user = _repo.GetById(stored.userId);
+            if (user == null || !user.isActive)
+                return Unauthorized(new { message = "User not found or banned." });
+
+            await _repo.RevokeRefreshToken(tokenStr);
+            var newRefresh = await _repo.CreateRefreshToken(user.id);
+            var newAccess = GenerateAccessToken(user);
+
+            return Ok(new TokenResponseDto
             {
-                Subject = new ClaimsIdentity(new Claim[]
-                {
-                    new Claim(ClaimTypes.Name, user.id.ToString()),
-                    new Claim(ClaimTypes.NameIdentifier,"school"),
-                    new Claim(ClaimTypes.Gender, user.gender.ToString()),
-                    new Claim(ClaimTypes.DateOfBirth,user.date_of_birth.ToString())
-                }),
-                // Issuer = _appsetting.Issuer,
-                // Audience = _appsetting.Audience,
-                Expires = DateTime.Now.AddMinutes(settings.GetValue<double>("ExpireMinutes")),
-                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
-            };
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-            var tokenString = tokenHandler.WriteToken(token);
-            //   HttpContext.Session.Remove("CaptchaCode");
-
-            // return basic user info and authentication token
-            return Ok(new
-            {
-                user,
-                token = tokenString,
-                host = "https://" + Request.Host.Value
+                accessToken = newAccess,
+                refreshToken = newRefresh.token,
+                user = sys_user_repo.ToDto(user)
             });
         }
 
-        private static void CreatePasswordHash(string password, out byte[] passwordHash, out byte[] passwordSalt)
-        {
-            if (password == null) throw new ArgumentNullException("password");
-            if (string.IsNullOrWhiteSpace(password)) throw new ArgumentException("Value cannot be empty or whitespace only string.", "password");
-
-            using (var hmac = new System.Security.Cryptography.HMACSHA512())
-            {
-                passwordSalt = hmac.Key;
-                passwordHash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password));
-            }
-        }
-        private static bool VerifyPasswordHash(string password, byte[] storedHash, byte[] storedSalt)
-        {
-            if (password == null) throw new ArgumentNullException("password");
-            if (string.IsNullOrWhiteSpace(password)) throw new ArgumentException("Value cannot be empty or whitespace only string.", "password");
-            if (storedHash.Length != 64) throw new ArgumentException("Invalid length of password hash (64 bytes expected).", "passwordHash");
-            if (storedSalt.Length != 128) throw new ArgumentException("Invalid length of password salt (128 bytes expected).", "passwordHash");
-
-            using (var hmac = new System.Security.Cryptography.HMACSHA512(storedSalt))
-            {
-                var computedHash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password));
-                for (int i = 0; i < computedHash.Length; i++)
-                {
-                    if (computedHash[i] != storedHash[i]) return false;
-                }
-            }
-
-            return true;
-        }
-
-        private void generate_token()
-        {
-
-        }
-
-
-
-        [HttpGet]
         [Authorize]
+        [HttpPost]
+        public async Task<IActionResult> logout([FromBody] JObject json)
+        {
+            var tokenStr = json["refreshToken"]?.ToString();
+            if (!string.IsNullOrEmpty(tokenStr))
+                await _repo.RevokeRefreshToken(tokenStr);
+            return Ok(new { message = "Logged out successfully." });
+        }
+
+        // ── Profile (current user) ─────────────────────────────────────────────
+
+        [Authorize]
+        [HttpGet]
         public IActionResult Profile()
         {
-            var username = User.Identity?.Name;
-            return Ok(new { username });
+            var userId = User.Identity?.Name;
+            var user = _repo.GetById(userId);
+            if (user == null) return NotFound();
+            return Ok(sys_user_repo.ToDto(user));
         }
 
+        [Authorize]
+        [HttpPut]
+        public async Task<IActionResult> update_profile([FromBody] JObject json)
+        {
+            try
+            {
+                var model = JsonConvert.DeserializeObject<sys_user_model>(json.ToString());
+                var userId = User.Identity?.Name;
+                await _repo.UpdateProfile(userId, model.fullName, model.gender, model.date_of_birth);
+                return Ok(new { message = "Profile updated." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [Authorize]
+        [HttpPut]
+        public async Task<IActionResult> change_password([FromBody] JObject json)
+        {
+            try
+            {
+                var model = JsonConvert.DeserializeObject<sys_user_model>(json.ToString());
+                var userId = User.Identity?.Name;
+                var user = _repo.GetById(userId);
+
+                if (!VerifyPasswordHash(model.currentPassword, user.PasswordHash, user.PasswordSalt))
+                    return BadRequest(new { message = "Current password is incorrect." });
+
+                CreatePasswordHash(model.newPassword, out var hash, out var salt);
+                await _repo.UpdatePassword(userId, hash, salt);
+                return Ok(new { message = "Password changed successfully." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        // ── User list + Dashboard ──────────────────────────────────────────────
+
+        [Authorize]
+        [HttpGet]
+        public IActionResult getListUse([FromQuery] int page = 1, [FromQuery] int pageSize = 10,
+            [FromQuery] string? search = null)
+        {
+            var result = _repo.GetPaged(page, pageSize, search);
+            return Ok(result);
+        }
+
+        [Authorize]
+        [HttpGet]
+        public IActionResult dashboard()
+        {
+            var stats = _repo.GetDashboard();
+            return Ok(stats);
+        }
+
+        // ── Admin: user management ─────────────────────────────────────────────
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public IActionResult get_user(string id)
+        {
+            var user = _repo.GetById(id);
+            if (user == null) return NotFound();
+            return Ok(sys_user_repo.ToDto(user));
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPut]
+        public async Task<IActionResult> update_role(string id, [FromBody] JObject json)
+        {
+            var role = json["role"]?.ToString();
+            if (role != "Admin" && role != "User")
+                return BadRequest(new { message = "Role must be 'Admin' or 'User'." });
+            await _repo.UpdateRole(id, role);
+            return Ok(new { message = "Role updated." });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPut]
+        public async Task<IActionResult> toggle_ban(string id)
+        {
+            var user = _repo.GetById(id);
+            if (user == null) return NotFound();
+            await _repo.SetActive(id, !user.isActive);
+            return Ok(new { isActive = !user.isActive, message = !user.isActive ? "User unbanned." : "User banned." });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete]
+        public async Task<IActionResult> delete_user(string id)
+        {
+            var user = _repo.GetById(id);
+            if (user == null) return NotFound();
+            await _repo.SoftDelete(id);
+            return Ok(new { message = "User deleted." });
+        }
+
+        // ── Helpers ────────────────────────────────────────────────────────────
+
+        private string GenerateAccessToken(authen.Database.System.User user)
+        {
+            var key = Encoding.UTF8.GetBytes(_appsetting.SecretKey);
+            var descriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new[]
+                {
+                    new Claim(ClaimTypes.Name, user.id),
+                    new Claim(ClaimTypes.Role, user.role ?? "User"),
+                    new Claim("email", user.email ?? ""),
+                    new Claim("fullName", user.fullName ?? ""),
+                    new Claim("gender", user.gender.ToString()),
+                }),
+                Expires = DateTime.UtcNow.AddMinutes(_appsetting.ExpireMinutes),
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
+            };
+            var handler = new JwtSecurityTokenHandler();
+            return handler.WriteToken(handler.CreateToken(descriptor));
+        }
+
+        private static void CreatePasswordHash(string password, out byte[] hash, out byte[] salt)
+        {
+            using var hmac = new System.Security.Cryptography.HMACSHA512();
+            salt = hmac.Key;
+            hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
+        }
+
+        private static bool VerifyPasswordHash(string password, byte[] storedHash, byte[] storedSalt)
+        {
+            using var hmac = new System.Security.Cryptography.HMACSHA512(storedSalt);
+            var computed = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
+            return computed.SequenceEqual(storedHash);
+        }
     }
-
-
 }

@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-login',
@@ -10,10 +11,14 @@ import { AuthService } from '../../services/auth.service';
 })
 export class LoginComponent {
   form: FormGroup;
-  errorMsg = '';
   loading = false;
 
-  constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {
+  constructor(
+    private fb: FormBuilder,
+    private auth: AuthService,
+    private router: Router,
+    private toast: ToastService
+  ) {
     this.form = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
@@ -22,20 +27,18 @@ export class LoginComponent {
 
   get f() { return this.form.controls; }
 
-  onSubmit(): void {
+  onSubmit() {
     if (this.form.invalid) return;
     this.loading = true;
-    this.errorMsg = '';
     this.auth.login(this.form.value).subscribe({
-      next: (res) => {
+      next: () => {
         this.loading = false;
-
-        this.auth.accessToken = res.token;
-        this.router.navigate(['/home']);
+        this.toast.success('Welcome back!');
+        this.router.navigate(['/dashboard']);
       },
-      error: (err) => {
+      error: err => {
         this.loading = false;
-        this.errorMsg = err?.error?.message || 'Invalid email or password.';
+        this.toast.error(err?.error?.message || 'Invalid email or password.');
       }
     });
   }

@@ -1,0 +1,82 @@
+<div class="page-wrapper">
+  <div class="page-inner">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Admin Panel</h1>
+        <p class="page-sub">Manage all system users</p>
+      </div>
+      <span class="badge">{{ total }} users</span>
+    </div>
+
+    <div class="toolbar">
+      <input class="search-input" placeholder="🔍  Search by name, email..."
+        (input)="onSearch($any($event.target).value)" />
+    </div>
+
+    <div class="loading-row" *ngIf="loading"><span class="spinner"></span> Loading...</div>
+
+    <div class="table-wrapper" *ngIf="!loading && users.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>User</th>
+            <th>Email</th>
+            <th>Gender</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Joined</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users; let i = index" [class.banned]="!user.isActive">
+            <td class="idx">{{ (page - 1) * pageSize + i + 1 }}</td>
+            <td>
+              <div class="user-cell">
+                <div class="mini-avatar">{{ (user.fullName || user.email || '?')[0].toUpperCase() }}</div>
+                <span>{{ user.fullName || '—' }}</span>
+              </div>
+            </td>
+            <td class="email-cell">{{ user.email }}</td>
+            <td>
+              <span class="chip" [class.male]="user.gender === 1" [class.female]="user.gender !== 1">
+                {{ user.gender === 1 ? 'Male' : 'Female' }}
+              </span>
+            </td>
+            <td>
+              <span class="role-pill" [class.admin]="user.role === 'Admin'">{{ user.role }}</span>
+            </td>
+            <td>
+              <span class="status-dot" [class.active]="user.isActive">
+                {{ user.isActive ? 'Active' : 'Banned' }}
+              </span>
+            </td>
+            <td class="date-cell">{{ user.createdAt | date:'dd/MM/yy' }}</td>
+            <td>
+              <div class="action-btns" *ngIf="user.id !== currentUserId()">
+                <button class="btn-role" (click)="toggleRole(user)" title="Toggle role">
+                  {{ user.role === 'Admin' ? '↓ User' : '↑ Admin' }}
+                </button>
+                <button class="btn-ban" (click)="toggleBan(user)" title="Ban/Unban">
+                  {{ user.isActive ? 'Ban' : 'Unban' }}
+                </button>
+                <button class="btn-delete" (click)="deleteUser(user)" title="Delete">✕</button>
+              </div>
+              <span class="you-label" *ngIf="user.id === currentUserId()">You</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="empty-msg" *ngIf="!loading && users.length === 0">No users found.</p>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="onPage(page - 1)" [disabled]="page === 1">‹</button>
+      <button *ngFor="let p of pages" (click)="onPage(p)" [class.current]="p === page">{{ p }}</button>
+      <button (click)="onPage(page + 1)" [disabled]="page === totalPages">›</button>
+    </div>
+  </div>
+</div>

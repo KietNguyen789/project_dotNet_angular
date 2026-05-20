@@ -1,66 +1,116 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { environment } from '../../environments/environment';
-import { LoginRequest, RegisterRequest, AuthResponse, UserItem } from '../models/auth.models';
+import { tap } from 'rxjs/operators';
+import {
+  LoginRequest, RegisterRequest, AuthResponse, UserItem,
+  PagedResult, DashboardStats, CurrentUser, UpdateProfileRequest, ChangePasswordRequest
+} from '../models/auth.models';
 import { AuthUtils } from './auth.utils';
-import { switchMap } from 'rxjs/operators';
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private base = `sys_user.ctr`;
-  private _authenticated: boolean = false
-  constructor(private http: HttpClient) { }
+  private base = 'sys_user.ctr';
 
-  register(payload: RegisterRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.base}/sign_up`, payload);
+  constructor(private http: HttpClient) {}
+
+  // ── Tokens ────────────────────────────────────────────────────────────────
+
+  get accessToken(): string { return localStorage.getItem('accessToken') ?? ''; }
+  set accessToken(t: string) { localStorage.setItem('accessToken', t); }
+
+  get refreshToken(): string { return localStorage.getItem('refreshToken') ?? ''; }
+  set refreshToken(t: string) { localStorage.setItem('refreshToken', t); }
+
+  clearTokens(): void {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
   }
 
-  set accessToken(token: string) {
-    localStorage.setItem("accessToken", token);
+  // ── Auth state ────────────────────────────────────────────────────────────
+
+  isLoggedIn(): boolean {
+    return !!this.accessToken && !AuthUtils.isTokenExpired(this.accessToken);
   }
 
-  get accessToken() {
-    return localStorage.getItem("accessToken") ?? '';
+  isAdmin(): boolean {
+    return this.isLoggedIn() && AuthUtils.isAdmin(this.accessToken);
+  }
+
+  getCurrentUser(): CurrentUser | null {
+    if (!this.isLoggedIn()) return null;
+    return AuthUtils.getCurrentUser(this.accessToken);
+  }
+
+  // ── Auth endpoints ────────────────────────────────────────────────────────
+
+  register(payload: RegisterRequest): Observable<any> {
+    return this.http.post(`${this.base}/sign_up`, payload);
   }
 
   login(payload: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.base}/Authenticate`, payload).pipe(
-      switchMap((res: any) => {
-        this._authenticated = true
-        return of(res);
+      tap(res => {
+        this.accessToken = res.accessToken;
+        this.refreshToken = res.refreshToken;
       })
     );
   }
 
-  getListUser(): Observable<UserItem[]> {
-    return this.http.get<UserItem[]>(`${this.base}/getListUse`);
+  logout(): Observable<any> {
+    const body = { refreshToken: this.refreshToken };
+    this.clearTokens();
+    return this.http.post(`${this.base}/logout`, body);
   }
 
-  deleteToken(): Observable<void> {
-    localStorage.removeItem("accessToken");
-    return of(void 0);
+  refreshAccessToken(): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.base}/refresh_token`, {
+      refreshToken: this.refreshToken
+    }).pipe(
+      tap(res => {
+        this.accessToken = res.accessToken;
+        this.refreshToken = res.refreshToken;
+      })
+    );
   }
 
-  isLogin(): Observable<boolean> {
-    // Check if the user is logged in
-    if (this._authenticated) {
-      return of(true);
-    }
+  // ── Profile ───────────────────────────────────────────────────────────────
 
-    // Check the access token availability
-    if (!this.accessToken) {
-      return of(false);
-    }
+  getProfile(): Observable<UserItem> {
+    return this.http.get<UserItem>(`${this.base}/Profile`);
+  }
 
-    // Check the access token expire date
-    if (AuthUtils.isTokenExpired(this.accessToken)) {
+  updateProfile(payload: UpdateProfileRequest): Observable<any> {
+    return this.http.put(`${this.base}/update_profile`, payload);
+  }
 
+  changePassword(payload: ChangePasswordRequest): Observable<any> {
+    return this.http.put(`${this.base}/change_password`, payload);
+  }
 
-      return of(false);
-    }
-    console.log("token expire", AuthUtils.isTokenExpired(this.accessToken));
+  // ── Users ─────────────────────────────────────────────────────────────────
 
-    // If the access token exists and it didn't expire, sign in using it
-    return of(true);
+  getUsers(page = 1, pageSize = 10, search = ''): Observable<PagedResult<UserItem>> {
+    let url = `${this.base}/getListUse?page=${page}&pageSize=${pageSize}`;
+    if (search) url += `&search=${encodeURIComponent(search)}`;
+    return this.http.get<PagedResult<UserItem>>(url);
+  }
+
+  getDashboard(): Observable<DashboardStats> {
+    return this.http.get<DashboardStats>(`${this.base}/dashboard`);
+  }
+
+  // ── Admin ─────────────────────────────────────────────────────────────────
+
+  updateRole(id: string, role: string): Observable<any> {
+    return this.http.put(`${this.base}/update_role?id=${id}`, { role });
+  }
+
+  toggleBan(id: string): Observable<any> {
+    return this.http.put(`${this.base}/toggle_ban?id=${id}`, {});
+  }
+
+  deleteUser(id: string): Observable<any> {
+    return this.http.delete(`${this.base}/delete_user?id=${id}`);
   }
 }
