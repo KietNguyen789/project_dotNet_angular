@@ -11,7 +11,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "authen.common", "authen.com
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "a_share", "a_share", "{3C323E3C-4D9A-45DD-858C-6039A04C4D1F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "authen.system.data", "system\authen.system.data\authen.system.data.csproj", "{DD315E43-4072-49F7-A703-0038B037B85D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "authen.system.data", "authen.system.data\authen.system.data.csproj", "{DD315E43-4072-49F7-A703-0038B037B85D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "authen.common", "authen.common\authen.common.csproj", "{8516C72A-4535-42B7-A517-7C4C9CD02BA1}"
 EndProject
@@ -62,7 +62,6 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{DD315E43-4072-49F7-A703-0038B037B85D} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{8516C72A-4535-42B7-A517-7C4C9CD02BA1} = {3C323E3C-4D9A-45DD-858C-6039A04C4D1F}
 		{4A915DB9-1EF0-41A0-B398-E953C382A4DB} = {3C323E3C-4D9A-45DD-858C-6039A04C4D1F}
 		{F576FF7F-75B2-4F5D-9B26-284A07232D8B} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}

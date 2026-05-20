@@ -18,7 +18,7 @@ COPY authen.common.web/authen.common.web.csproj authen.common.web/
 COPY authen.common/authen.common.csproj authen.common/
 COPY authen.common.data/authen.common.data.csproj authen.common.data/
 COPY authen.Database/authen.Database.csproj authen.Database/
-COPY system/authen.system.data/authen.system.data.csproj system/authen.system.data/
+COPY authen.system.data/authen.system.data.csproj authen.system.data/
 
 RUN dotnet restore authen.sln
 

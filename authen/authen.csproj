@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\authen.system.web\authen.system.web.csproj" />
-    <ProjectReference Include="..\system\authen.system.data\authen.system.data.csproj" />
+    <ProjectReference Include="..\authen.system.data\authen.system.data.csproj" />
   </ItemGroup>
 
   <ItemGroup>

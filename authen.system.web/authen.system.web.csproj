@@ -13,7 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\authen.common.data\authen.common.data.csproj" />
     <ProjectReference Include="..\authen.common\authen.common.csproj" />
-    <ProjectReference Include="..\system\authen.system.data\authen.system.data.csproj" />
+    <ProjectReference Include="..\authen.system.data\authen.system.data.csproj" />
   </ItemGroup>
 
 </Project>
