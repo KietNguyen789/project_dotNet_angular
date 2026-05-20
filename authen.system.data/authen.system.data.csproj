@@ -7,7 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\authen.Database\authen.Database.csproj" />
+    <ProjectReference Include="..\authen.common.data\authen.common.data.csproj" />
+    <ProjectReference Include="..\authen.common.web\authen.common.web.csproj" />
+    <ProjectReference Include="..\authen.common\authen.common.csproj" />
+    <ProjectReference Include="..\authen.Database\authen.Database.csproj" />
   </ItemGroup>
 
 </Project>
