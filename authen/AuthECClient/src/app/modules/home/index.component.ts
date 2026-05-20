@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 import { UserItem } from '../../models/auth.models';
 
 @Component({
@@ -17,9 +19,27 @@ export class HomeComponent implements OnInit {
   errorMsg = '';
   searchDebounce: any;
 
-  constructor(private auth: AuthService) {}
+  // Modal
+  showModal = false;
+  createForm: FormGroup;
+  creating = false;
 
-  ngOnInit() { this.load(); }
+  constructor(
+    private auth: AuthService,
+    private toast: ToastService,
+    private fb: FormBuilder
+  ) {}
+
+  ngOnInit() {
+    this.load();
+    this.createForm = this.fb.group({
+      fullName:     ['', [Validators.required, Validators.minLength(2)]],
+      email:        ['', [Validators.required, Validators.email]],
+      password:     ['', [Validators.required, Validators.minLength(6)]],
+      gender:       [1],
+      date_of_birth: ['']
+    });
+  }
 
   load() {
     this.loading = true;
@@ -39,4 +59,27 @@ export class HomeComponent implements OnInit {
 
   get totalPages() { return Math.ceil(this.total / this.pageSize); }
   get pages() { return Array.from({ length: this.totalPages }, (_, i) => i + 1); }
+
+  get f() { return this.createForm.controls; }
+
+  openModal()  { this.showModal = true; this.createForm.reset({ gender: 1 }); }
+  closeModal() { this.showModal = false; }
+
+  submitCreate() {
+    if (this.createForm.invalid) return;
+    this.creating = true;
+    const { fullName, email, password, gender, date_of_birth } = this.createForm.value;
+    this.auth.register({ username: email, password, fullName, email, gender, date_of_birth }).subscribe({
+      next: () => {
+        this.creating = false;
+        this.closeModal();
+        this.toast.success('User created successfully!');
+        this.load();
+      },
+      error: err => {
+        this.creating = false;
+        this.toast.error(err?.error?.message || 'Failed to create user.');
+      }
+    });
+  }
 }

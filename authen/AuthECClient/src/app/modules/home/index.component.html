@@ -1,17 +1,23 @@
 <div class="page-wrapper">
   <div class="page-card">
+
+    <!-- Header -->
     <div class="page-header">
-      <div>
+      <div class="header-left">
         <h2>User List</h2>
         <span class="badge" *ngIf="!loading">{{ total }} users</span>
       </div>
-      <input class="search-input" placeholder="🔍  Search name, email..."
-        (input)="onSearch($any($event.target).value)" />
+      <div class="header-right">
+        <input class="search-input" placeholder="🔍  Search name, email..."
+          (input)="onSearch($any($event.target).value)" />
+        <button class="btn-create" (click)="openModal()">+ Create User</button>
+      </div>
     </div>
 
     <div class="alert error" *ngIf="errorMsg">{{ errorMsg }}</div>
     <div class="loading-row" *ngIf="loading"><span class="spinner"></span> Loading...</div>
 
+    <!-- Table -->
     <div class="table-wrapper" *ngIf="!loading && users.length > 0">
       <table>
         <thead>
@@ -44,10 +50,64 @@
 
     <p class="empty-msg" *ngIf="!loading && users.length === 0 && !errorMsg">No users found.</p>
 
+    <!-- Pagination -->
     <div class="pagination" *ngIf="totalPages > 1">
       <button (click)="onPage(page - 1)" [disabled]="page === 1">‹</button>
       <button *ngFor="let p of pages" (click)="onPage(p)" [class.current]="p === page">{{ p }}</button>
       <button (click)="onPage(page + 1)" [disabled]="page === totalPages">›</button>
     </div>
+  </div>
+</div>
+
+<!-- Create User Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Create New User</h3>
+      <button class="modal-close" (click)="closeModal()">✕</button>
+    </div>
+
+    <form [formGroup]="createForm" (ngSubmit)="submitCreate()" novalidate>
+      <div class="field">
+        <label>Full Name</label>
+        <input formControlName="fullName" placeholder="John Doe" />
+        <span class="hint" *ngIf="f['fullName'].touched && f['fullName'].errors?.required">Required.</span>
+        <span class="hint" *ngIf="f['fullName'].touched && f['fullName'].errors?.minlength">Min 2 characters.</span>
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+        <input type="email" formControlName="email" placeholder="user@example.com" />
+        <span class="hint" *ngIf="f['email'].touched && f['email'].errors?.required">Required.</span>
+        <span class="hint" *ngIf="f['email'].touched && f['email'].errors?.email">Invalid email.</span>
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input type="password" formControlName="password" placeholder="••••••••" />
+        <span class="hint" *ngIf="f['password'].touched && f['password'].errors?.minlength">Min 6 characters.</span>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Gender</label>
+          <select formControlName="gender">
+            <option [value]="1">Male</option>
+            <option [value]="0">Female</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Date of Birth</label>
+          <input type="date" formControlName="date_of_birth" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="btn-submit" [disabled]="creating || createForm.invalid">
+          {{ creating ? 'Creating...' : 'Create User' }}
+        </button>
+      </div>
+    </form>
   </div>
 </div>
