@@ -30,7 +30,7 @@
           <div class="field">
             <label>Full Name</label>
             <input formControlName="fullName" placeholder="Your full name" />
-            <span class="hint" *ngIf="pf['fullName'].touched && pf['fullName'].errors?.['required']">Required.</span>
+            <span class="hint" *ngIf="pf['fullName'].touched && pf['fullName'].errors?.required">Required.</span>
           </div>
 
           <div class="field">
@@ -61,13 +61,13 @@
           <div class="field">
             <label>New Password</label>
             <input type="password" formControlName="newPassword" placeholder="••••••••" />
-            <span class="hint" *ngIf="pwf['newPassword'].touched && pwf['newPassword'].errors?.['minlength']">At least 6 characters.</span>
+            <span class="hint" *ngIf="pwf['newPassword'].touched && pwf['newPassword'].errors?.minlength">At least 6 characters.</span>
           </div>
 
           <div class="field">
             <label>Confirm New Password</label>
             <input type="password" formControlName="confirmPassword" placeholder="••••••••" />
-            <span class="hint" *ngIf="passwordForm.errors?.['mismatch'] && pwf['confirmPassword'].touched">Passwords do not match.</span>
+            <span class="hint" *ngIf="passwordForm.errors?.mismatch && pwf['confirmPassword'].touched">Passwords do not match.</span>
           </div>
 
           <button type="submit" [disabled]="savingPassword || passwordForm.invalid">

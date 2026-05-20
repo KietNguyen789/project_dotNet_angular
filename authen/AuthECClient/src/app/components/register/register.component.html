@@ -6,21 +6,21 @@
       <div class="field">
         <label>Full Name</label>
         <input formControlName="fullName" placeholder="John Doe" />
-        <span class="hint" *ngIf="f['fullName'].touched && f['fullName'].errors?.['required']">Required.</span>
-        <span class="hint" *ngIf="f['fullName'].touched && f['fullName'].errors?.['minlength']">Min 2 characters.</span>
+        <span class="hint" *ngIf="f['fullName'].touched && f['fullName'].errors?.required">Required.</span>
+        <span class="hint" *ngIf="f['fullName'].touched && f['fullName'].errors?.minlength">Min 2 characters.</span>
       </div>
 
       <div class="field">
         <label>Email</label>
         <input type="email" formControlName="email" placeholder="you@example.com" />
-        <span class="hint" *ngIf="f['email'].touched && f['email'].errors?.['required']">Required.</span>
-        <span class="hint" *ngIf="f['email'].touched && f['email'].errors?.['email']">Invalid email.</span>
+        <span class="hint" *ngIf="f['email'].touched && f['email'].errors?.required">Required.</span>
+        <span class="hint" *ngIf="f['email'].touched && f['email'].errors?.email">Invalid email.</span>
       </div>
 
       <div class="field">
         <label>Password</label>
         <input type="password" formControlName="password" placeholder="••••••••" />
-        <span class="hint" *ngIf="f['password'].touched && f['password'].errors?.['minlength']">Min 6 characters.</span>
+        <span class="hint" *ngIf="f['password'].touched && f['password'].errors?.minlength">Min 6 characters.</span>
       </div>
 
       <div class="field-row">
