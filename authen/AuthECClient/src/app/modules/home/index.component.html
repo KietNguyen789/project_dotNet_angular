@@ -23,7 +23,7 @@
         <thead>
           <tr>
             <th>#</th><th>Full Name</th><th>Email</th><th>Gender</th>
-            <th>Role</th><th>Status</th><th>Joined</th>
+            <th>Role</th><th>Status</th><th>Joined</th><th></th>
           </tr>
         </thead>
         <tbody>
@@ -43,6 +43,12 @@
               </span>
             </td>
             <td>{{ user.createdAt | date:'dd/MM/yyyy' }}</td>
+            <td class="action-col">
+              <button class="btn-delete" (click)="deleteUser(user)"
+                *ngIf="user.id !== currentUserId" title="Delete user">
+                🗑
+              </button>
+            </td>
           </tr>
         </tbody>
       </table>

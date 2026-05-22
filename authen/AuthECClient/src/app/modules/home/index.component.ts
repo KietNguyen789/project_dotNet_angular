@@ -82,4 +82,18 @@ export class HomeComponent implements OnInit {
       }
     });
   }
+
+  deleteUser(user: UserItem) {
+    if (!confirm(`Delete "${user.fullName || user.email}"? This cannot be undone.`)) return;
+    this.auth.deleteUser(user.id).subscribe({
+      next: () => {
+        this.users = this.users.filter(u => u.id !== user.id);
+        this.total--;
+        this.toast.success('User deleted.');
+      },
+      error: err => this.toast.error(err?.error?.message || 'Failed to delete user.')
+    });
+  }
+
+  get currentUserId() { return this.auth.getCurrentUser()?.id ?? ''; }
 }
