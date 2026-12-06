@@ -1,0 +1,97 @@
+.common-input__field {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+
+  &--block {
+    width: 100%;
+  }
+}
+
+.common-input__label {
+  color: var(--text-h, #08060d);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.common-input {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1.5px solid var(--border, #e5e4e7);
+  border-radius: 8px;
+  background: var(--bg, #fff);
+  color: var(--text-h, #08060d);
+  font: inherit;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &::placeholder {
+    color: var(--text, #6b6375);
+    opacity: 0.7;
+  }
+
+  &:focus {
+    border-color: var(--accent, #aa3bff);
+    box-shadow: 0 0 0 3px var(--accent-bg, rgba(170, 59, 255, 0.1));
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  &--small {
+    min-height: 30px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  &--medium {
+    min-height: 40px;
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+
+  &--large {
+    min-height: 48px;
+    padding: 12px 16px;
+    font-size: 17px;
+  }
+
+  &--block {
+    display: block;
+    width: 100%;
+  }
+  &--invalid {
+    border-color: #dc2626;
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+    }
+  }
+
+  &[type="date"] {
+    position: relative;
+    background: url("~/Images/Profile/calendar.png") no-repeat right 10px center;
+    background-size: 18px;
+    padding-right: 36px;
+
+    &::-webkit-calendar-picker-indicator {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+  }
+}
+
+.common-input__error {
+  color: #dc2626;
+  font-size: 0.78rem;
+}

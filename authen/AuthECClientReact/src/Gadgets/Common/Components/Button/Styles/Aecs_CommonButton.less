@@ -1,0 +1,101 @@
+.common-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  &--primary {
+    background: var(--accent, #aa3bff);
+    border-color: var(--accent, #aa3bff);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+  }
+
+  &--secondary {
+    background: var(--bg, #fff);
+    border-color: var(--border, #e5e4e7);
+    color: var(--text, #6b6375);
+
+    &:hover:not(:disabled) {
+      border-color: var(--accent, #aa3bff);
+      color: var(--accent, #aa3bff);
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--text, #6b6375);
+
+    &:hover:not(:disabled) {
+      background: var(--accent-bg, rgba(170, 59, 255, 0.1));
+      color: var(--accent, #aa3bff);
+    }
+  }
+
+  &--danger {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+  }
+
+  &--small {
+    min-width: 28px;
+    height: 28px;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+
+  &--medium {
+    min-height: 36px;
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+
+  &--large {
+    min-height: 44px;
+    padding: 12px 20px;
+    font-size: 17px;
+  }
+
+  &--block {
+    display: flex;
+    width: 100%;
+  }
+
+  &__spinner {
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentcolor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: common-button-spin 0.6s linear infinite;
+  }
+}
+
+@keyframes common-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -18,6 +18,7 @@ namespace authen.system.data.Models
         public string? newPassword { get; set; }
         public string? fullName { get; set; }
         public string? email { get; set; }
+        public string? phone_number { get; set; }
         public int gender { get; set; }
         public DateTime? date_of_birth { get; set; }
         public string? role { get; set; }
@@ -40,6 +41,7 @@ namespace authen.system.data.Models
         public string username { get; set; }
         public string? fullName { get; set; }
         public string? email { get; set; }
+        public string? phone_number { get; set; }
         public int gender { get; set; }
         public DateTime? date_of_birth { get; set; }
         public string role { get; set; }

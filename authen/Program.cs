@@ -1,19 +1,37 @@
 using authen.common.BaseClass;
 using authen.extensions;
+using authen.procedure.web.MenuAndRole;
 using authen.system.web.MenuAndRole;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using Microsoft.SemanticKernel;
+using Microsoft.SemanticKernel.ChatCompletion;
+using Microsoft.SemanticKernel.Connectors.OpenAI;
 
 var builder = WebApplication.CreateBuilder(args);
+var kernelBuilder = Kernel.CreateBuilder();
+var ai = builder.Configuration.GetSection("AI");
+kernelBuilder.AddOpenAIChatCompletion(
+        modelId: ai["ModelId"]!,
+        apiKey: ai["ApiKey"]!,
+        endpoint: new Uri(ai["Endpoint"]!
+));
+Kernel kernel = kernelBuilder.Build();
+
 
 // ── Controller registry ──────────────────────────────────────────────────────
-ListController.list = [.. SystemListController.list_controller];
-foreach (var controller in SystemListController.list_controller)
+var arrListControllers = SystemListController.list_controller
+    .Concat(ProcedureListController.list_controller).ToList();
+ListController.list = [.. arrListControllers];
+foreach (var controller in arrListControllers)
 {
     ListController.list_public.AddRange(controller.list_controller_action_public);
     ListController.list_not_public.AddRange(controller.list_controller_action_publicNonLogin);
 }
-builder.Services.AddSingleton(ListController.list_public);
+builder.Services
+.AddSingleton(ListController.list_public)
+.AddSingleton(kernel)
+;
 
 // ── Services ─────────────────────────────────────────────────────────────────
 builder.Services.InstallerServiceInAssembly(builder.Configuration);
@@ -23,7 +41,15 @@ builder.Services
     .addCorsService()
     .addMongoDBService(builder.Configuration)
     .addCacheService(builder.Configuration)
-    .addSwaggerServices();
+    .addSwaggerServices()
+    ;
+// method 2
+// builder.Services.AddKernel()
+//     .AddOpenAIChatCompletion(
+//         modelId: ai["ModelId"]!,
+//         apiKey: ai["ApiKey"]!,
+//         endpoint: new Uri(ai["Endpoint"]!));
+
 
 // ── Rate limiting (brute-force protection on auth endpoints) ─────────────────
 builder.Services.AddRateLimiter(options =>
@@ -42,6 +68,7 @@ builder.Services.AddRateLimiter(options =>
 // ── Pipeline ─────────────────────────────────────────────────────────────────
 var app = builder.Build();
 
+// this will enable Swagger UI
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
@@ -50,7 +77,7 @@ app.UseSwaggerUI(c =>
     c.DocumentTitle = "Auth API Docs";
 });
 
-app.UseCors("AllowAngular");
+app.UseCors("AllowReact");
 app.UseRateLimiter();
 app.UseDefaultFiles();
 app.UseStaticFiles();

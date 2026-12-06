@@ -19,6 +19,7 @@ namespace authen.Database.System
         public DateTime? date_of_birth { get; set; }
 
         public string role { get; set; } = "User";
+        public string Info { get; set; } = "";
         public bool isActive { get; set; } = true;
 
         [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]

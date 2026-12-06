@@ -38,11 +38,12 @@ namespace authen.system.data.DataAccess
             }
 
             var total = (int)_context.sys_user_col.CountDocuments(filter);
-            var users = _context.sys_user_col
+            var query = _context.sys_user_col
                 .Find(filter)
-                .SortByDescending(u => u.createdAt)
-                .Skip((page - 1) * pageSize)
-                .Limit(pageSize)
+                .SortByDescending(u => u.createdAt);
+            var users = (pageSize == -1
+                    ? query
+                    : query.Skip((page - 1) * pageSize).Limit(pageSize))
                 .ToList()
                 .Select(ToDto)
                 .ToList();
@@ -85,6 +86,20 @@ namespace authen.system.data.DataAccess
                 .Set(u => u.fullName, fullName)
                 .Set(u => u.gender, gender)
                 .Set(u => u.date_of_birth, date_of_birth);
+            await _context.sys_user_col.UpdateOneAsync(u => u.id == id, update);
+        }
+
+        public async Task UpdateUser(string id, string? email, string? phone_number, string? fullName,
+            int gender, DateTime? date_of_birth, string role, string Info)
+        {
+            var update = Builders<User>.Update
+                .Set(u => u.email, email)
+                .Set(u => u.phone_number, phone_number)
+                .Set(u => u.fullName, fullName)
+                .Set(u => u.gender, gender)
+                .Set(u => u.date_of_birth, date_of_birth)
+                .Set(u => u.role, role)
+                .Set(u => u.Info, Info);
             await _context.sys_user_col.UpdateOneAsync(u => u.id == id, update);
         }
 
@@ -149,6 +164,7 @@ namespace authen.system.data.DataAccess
             username = u.Username,
             fullName = u.fullName,
             email = u.email,
+            phone_number = u.phone_number,
             gender = u.gender,
             date_of_birth = u.date_of_birth,
             role = u.role,

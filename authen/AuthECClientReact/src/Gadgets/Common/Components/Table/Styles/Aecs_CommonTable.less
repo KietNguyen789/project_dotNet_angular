@@ -1,0 +1,66 @@
+.common-table {
+  width: 100%;
+  color: var(--text, #6b6375);
+
+  &__grid {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border, #e5e4e7);
+    text-align: left;
+  }
+
+  th {
+    color: var(--text-h, #08060d);
+    background: var(--code-bg, #f4f3ec);
+    font-weight: 600;
+  }
+
+  &__row--clickable {
+    cursor: pointer;
+
+    &:hover td {
+      background: var(--accent-bg, rgba(170, 59, 255, 0.1));
+    }
+  }
+
+  &__empty {
+    text-align: center;
+    padding: 24px 12px;
+  }
+
+  &__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  &__page.common-button {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+
+    &[aria-current="page"] {
+      background: var(--accent, #aa3bff);
+      border-color: var(--accent, #aa3bff);
+      color: #fff;
+    }
+  }
+
+  &__ellipsis {
+    align-self: center;
+    padding: 0 2px;
+  }
+
+  &__page-info {
+    align-self: center;
+    margin-left: 4px;
+    font-size: 13px;
+  }
+}

@@ -9,11 +9,6 @@
             "type": "coreclr",
             "request": "attach"
         },
-        {
-            "name": "C#: authen [Default Configuration]",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "${workspaceFolder}\\authen\\authen.csproj",
-        }
+      
     ]
 }

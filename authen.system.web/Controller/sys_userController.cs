@@ -15,6 +15,7 @@ using System.Text;
 
 namespace authen.system.web.Controller
 {
+
     [ApiController]
     public partial class sys_userController : BaseAuthenticationController
     {
@@ -33,10 +34,12 @@ namespace authen.system.web.Controller
 
         [AllowAnonymous]
         [HttpPost]
+        // this is test
         public async Task<IActionResult> sign_up([FromBody] JObject json)
         {
             try
             {
+
                 var model = JsonConvert.DeserializeObject<sys_user_model>(json.ToString());
 
                 if (_repo.GetByEmail(model.email) != null)
@@ -100,6 +103,40 @@ namespace authen.system.web.Controller
 
         [AllowAnonymous]
         [HttpPost]
+        public IActionResult is_token_expired([FromBody] JObject json)
+        {
+            try
+            {
+                var strToken = json["accessToken"]?.ToString() ?? json["token"]?.ToString();
+                if (string.IsNullOrWhiteSpace(strToken))
+                    return BadRequest(new { message = "Token required." });
+
+                var objHandler = new JwtSecurityTokenHandler();
+                var arrKey = Encoding.UTF8.GetBytes(_appsetting.SecretKey);
+                objHandler.ValidateToken(strToken, new TokenValidationParameters
+                {
+                    ValidateIssuer = false,
+                    ValidateAudience = false,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(arrKey),
+                    ClockSkew = TimeSpan.Zero
+                }, out _);
+
+                return Ok(new { isExpired = false });
+            }
+            catch (SecurityTokenExpiredException)
+            {
+                return Ok(new { isExpired = true });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message, isExpired = (bool?)null });
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
         public async Task<IActionResult> refresh_token([FromBody] JObject json)
         {
             var tokenStr = json["refreshToken"]?.ToString();
@@ -155,9 +192,54 @@ namespace authen.system.web.Controller
             try
             {
                 var model = JsonConvert.DeserializeObject<sys_user_model>(json.ToString());
-                var userId = User.Identity?.Name;
-                await _repo.UpdateProfile(userId, model.fullName, model.gender, model.date_of_birth);
-                return Ok(new { message = "Profile updated." });
+                var db = model?.db;
+                // Target user: the id in the body, or the current user when omitted.
+                var currentUserId = User.Identity?.Name;
+                var isAdmin = User.IsInRole("Admin");
+                var targetId = string.IsNullOrEmpty(model.id) ? currentUserId : model.id;
+
+                // Only an Admin may edit someone else's profile.
+                if (targetId != currentUserId && !isAdmin)
+                    return StatusCode(403, new { message = "You can only edit your own profile." });
+
+                var user = _repo.GetById(targetId);
+                if (user == null)
+                    return NotFound(new { message = "User not found." });
+
+                if (string.IsNullOrWhiteSpace(db.email))
+                    return BadRequest(new { message = "Email is required." });
+
+                // Email must stay unique (ignore the user's own current email).
+                var emailOwner = _repo.GetByEmail(db.email);
+                if (emailOwner != null && emailOwner.id != user.id)
+                    return BadRequest(new { message = "Email already exists." });
+
+                // The role (Position) can be changed by whoever may edit this profile.
+                var role = user.role;
+                if (!string.IsNullOrEmpty(db.role) && db.role != user.role)
+                {
+                    if (db.role != "Admin" && db.role != "User")
+                        return BadRequest(new { message = "Role must be 'Admin' or 'User'." });
+                    role = model.db.role;
+                }
+
+                // A date-only value ("yyyy-MM-dd") arrives as Kind=Unspecified; pin it to UTC
+                // midnight so MongoDB does not shift it by the server's timezone offset.
+                DateTime? dateOfBirth = model.date_of_birth.HasValue
+                    ? DateTime.SpecifyKind(model.date_of_birth.Value.Date, DateTimeKind.Utc)
+                    : null;
+
+                await _repo.UpdateUser(user.id, db.email.Trim(), db.phone_number?.Trim(),
+                    db.fullName?.Trim(), db.gender, dateOfBirth, role, db.Info);
+
+                // Password is optional: only re-hash when a new one is supplied.
+                if (!string.IsNullOrEmpty(model.password))
+                {
+                    CreatePasswordHash(model.password, out var hash, out var salt);
+                    await _repo.UpdatePassword(user.id, hash, salt);
+                }
+
+                return Ok(sys_user_repo.ToDto(_repo.GetById(user.id)));
             }
             catch (Exception ex)
             {
@@ -198,6 +280,15 @@ namespace authen.system.web.Controller
             var result = _repo.GetPaged(page, pageSize, search);
             return Ok(result);
         }
+
+        [Authorize]
+        [HttpGet]
+        public IActionResult getElementById([FromQuery] string email = "")
+        {
+            var result = _repo.getElementById(email);
+            return Ok(result);
+        }
+
 
         [Authorize]
         [HttpGet]

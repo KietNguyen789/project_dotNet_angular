@@ -12,6 +12,12 @@ namespace authen.Database.Mongodb.Collection
             _database = database;
             sys_user_col = database.GetCollection<User>("Users");
             refreshToken_col = database.GetCollection<RefreshToken>("RefreshTokens");
+            procedureDoc_col = database.GetCollection<ProcedureDoc>("ProcedureDocs");
+
+            // Index: the Procedure list is always read per owner, newest first
+            var procedureIndex = Builders<ProcedureDoc>.IndexKeys
+                .Ascending(x => x.ownerId).Descending(x => x.createdAt);
+            procedureDoc_col.Indexes.CreateOne(new CreateIndexModel<ProcedureDoc>(procedureIndex));
 
             // Index: RefreshToken tìm theo token string
             var tokenIndex = Builders<RefreshToken>.IndexKeys.Ascending(x => x.token);
@@ -25,5 +31,6 @@ namespace authen.Database.Mongodb.Collection
 
         public readonly IMongoCollection<User> sys_user_col;
         public readonly IMongoCollection<RefreshToken> refreshToken_col;
+        public readonly IMongoCollection<ProcedureDoc> procedureDoc_col;
     }
 }

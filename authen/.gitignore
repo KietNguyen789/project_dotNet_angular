@@ -28,3 +28,6 @@ appsettings.Development.json
 .DS_Store
 Thumbs.db
 *.swp
+
+**/AuthLLMServer/.venv/
+**/AuthLLMServer/__pycache__/
