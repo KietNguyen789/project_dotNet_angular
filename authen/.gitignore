@@ -31,3 +31,6 @@ Thumbs.db
 
 **/AuthLLMServer/.venv/
 **/AuthLLMServer/__pycache__/
+
+AuthProcessingData/.venv
+AuthProcessingData/data/raw/archive

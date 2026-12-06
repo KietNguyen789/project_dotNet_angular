@@ -17,35 +17,39 @@ function App() {
   useEffect(() => {}, []);
   const bolHastoken = !!useAppSelector(selectAuthToken);
   /*
-<Route element={<Aecg_RequireAuth />}>  </Route>
-bolHastoken &&
+
+
 */
   return (
     <BrowserRouter>
-      {
+      {bolHastoken && (
         <nav>
           <Link to="/home">Home</Link> | <Link to="/dashboard">Dashboard</Link>{" "}
           | <Link to="/admin">Admin</Link> |{" "}
           <Link to="/procedure/init">Procedure</Link>
         </nav>
-      }
+      )}
 
       {/* Routes */}
       <Routes>
         <Route element={<Aecg_PublicOnly></Aecg_PublicOnly>}>
           <Route path="/auth" element={<Aecl_Auth />} />
         </Route>
-
-        <Route path="/" element={<Aecl_Account />} />
-        <Route path="/dashboard" element={<Aecl_Dashboard />} />
-        <Route path="/home" element={<div>Home</div>} />
-        <Route path="/profile" element={<Aecl_Profile />} />
-        <Route path="/procedure" element={<Aecl_Procedure />}>
-          <Route index element={<Navigate to="init" replace />} />
-          <Route path="init" element={<Aecl_ProcedureInit />} />
-          <Route path="sign" element={<Aecl_ProcedureSign />} />
-          <Route path="public" element={<Aecl_ProcedurePublic />} />
-          <Route path="personalinit" element={<Aecl_ProcedureInitPersonal />} />
+        <Route element={<Aecg_RequireAuth />}>
+          <Route path="/" element={<Aecl_Account />} />
+          <Route path="/dashboard" element={<Aecl_Dashboard />} />
+          <Route path="/home" element={<div>Home</div>} />
+          <Route path="/profile" element={<Aecl_Profile />} />
+          <Route path="/procedure" element={<Aecl_Procedure />}>
+            <Route index element={<Navigate to="init" replace />} />
+            <Route path="init" element={<Aecl_ProcedureInit />} />
+            <Route path="sign" element={<Aecl_ProcedureSign />} />
+            <Route path="public" element={<Aecl_ProcedurePublic />} />
+            <Route
+              path="personalinit"
+              element={<Aecl_ProcedureInitPersonal />}
+            />
+          </Route>
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
