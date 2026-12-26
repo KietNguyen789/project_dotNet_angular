@@ -42,8 +42,8 @@ export function Aecl_Auth() {
     try {
       const objRequest = fncDispatch(SignInThunk(objValues));
       objRequestRef.current = objRequest;
-      const res = await objRequest.unwrap();
-      fncNavigate("/Admin");
+      await objRequest.unwrap();
+      fncNavigate("/");
     } catch {
       // The failure message is already stored in the auth slice (strError).
     } finally {
@@ -68,6 +68,13 @@ export function Aecl_Auth() {
 
   return (
     <div className="auth-page">
+      <header className="auth-brand">
+        <span aria-hidden="true">DF</span>
+        <div>
+          <strong>DocFlow</strong>
+          <p>Create, sign and publish documents in one place.</p>
+        </div>
+      </header>
       <section className="auth-card">
         <h1 className="auth-card__title">
           {bolIsSignIn ? "Welcome back" : "Create your account"}

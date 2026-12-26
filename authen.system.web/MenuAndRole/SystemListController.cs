@@ -12,6 +12,9 @@ namespace authen.system.web.MenuAndRole
         public static List<ControllerAppModel> list_controller = new List<ControllerAppModel>()
             {
                 sys_userController.declare,
+                sys_permissionController.declare,
+                sys_auditController.declare,
+                sys_reportController.declare,
             };
     }
 }

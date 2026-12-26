@@ -5,6 +5,7 @@ import {
   SalAjxSignIn,
   SalAjxSignUp,
 } from "~/Controller/Auth/Aecc_Auth";
+import { SalSaveSession } from "~/Gadgets/Aceg_AuthStorage";
 import type { SignInValues, SignUpValues } from "~/Models/Auth/Aecm_Auth";
 
 export const SignInThunk = createAsyncThunk(
@@ -12,6 +13,7 @@ export const SignInThunk = createAsyncThunk(
   async (objValues: SignInValues) => {
     const objRes = await SalAjxSignIn(objValues);
     localStorage.setItem("token", objRes.accessToken);
+    SalSaveSession(objRes);
     return objRes;
   },
 );

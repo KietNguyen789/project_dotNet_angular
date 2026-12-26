@@ -25,6 +25,12 @@ export function SalGetCurrentLanguage(): LanguageCode {
     : STR_DEFAULT_LANGUAGE;
 }
 
+// The labels are read once per page, so the page is loaded again in the new language.
+export function SalSetCurrentLanguage(strLanguage: LanguageCode): void {
+  localStorage.setItem(STR_LANGUAGE_STORAGE_KEY, strLanguage);
+  window.location.reload();
+}
+
 // Labels of the current language; a key missing there falls back to English.
 export function SalGetLocalLabels(strModule: string): LabelTable {
   const objBundle = hshResourceRegistry[strModule];

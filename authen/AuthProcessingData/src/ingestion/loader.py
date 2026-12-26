@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import re
 
 # <project>/data/raw/archive  (this file lives in <project>/src/ingestion/)
 RAW_ARCHIVE_DIR = Path(__file__).resolve().parents[2] / "data" / "raw" / "archive"
@@ -71,18 +72,32 @@ def load_results(
     intYear: int,
     arrColumns: list[str] | None = None,
     intRows: int | None = None,
+    hshFilterConditions: dict[str, list[str]] | None = None,
 ) -> pd.DataFrame:
     """Load the survey responses of one year.
 
     arrColumns: keep only these columns (saves memory; the files are large).
     intRows:    read only the first N rows (handy for quick tests).
+    hshFilterConditions: {column: [texts]}; drops rows whose value in that column
+        contains ANY of the texts (case-insensitive, partial match). Rows with an
+        empty value are kept. The filter columns must be included in arrColumns
+        when arrColumns is given.
     """
-    return _read_csv(
+    df = _read_csv(
         get_results_path(intYear),
         usecols=arrColumns,
         nrows=intRows,
         low_memory=False,
     )
+
+    # Drop the rows whose value in each column contains any of the given texts.
+    for strColumn, arrValues in (hshFilterConditions or {}).items():
+        if not arrValues:  # empty pattern would match (and drop) every row
+            continue
+        strPattern = "|".join(map(re.escape, arrValues))
+        df = df[~df[strColumn].str.contains(strPattern, case=False, na=False, regex=True)]
+
+    return df
 
 
 def load_schema(intYear: int) -> pd.DataFrame | None:

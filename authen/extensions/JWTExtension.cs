@@ -26,12 +26,12 @@ namespace authen.extensions
              {
                  options.TokenValidationParameters = new TokenValidationParameters
                  {
-                     ValidateIssuer = false,
-                     ValidateAudience = false,
+                     ValidateIssuer = true,
+                     ValidIssuer = jwtSettings["Issuer"],
+                     ValidateAudience = true,
+                     ValidAudience = jwtSettings["Audience"],
                      ValidateLifetime = true,
-                     //  ValidateIssuerSigningKey = true,
-                     //  ValidIssuer = jwtSettings["Issuer"],
-                     //  ValidAudience = jwtSettings["Audience"],
+                     ValidateIssuerSigningKey = true,
                      IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey))
                  };
 

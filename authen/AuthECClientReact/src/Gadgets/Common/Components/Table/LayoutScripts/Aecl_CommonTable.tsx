@@ -17,13 +17,15 @@ export type CommonTableProps<TObjRow> = Omit<
   intInitialPage?: number;
   strClassName?: string;
   intTotalRows?: number;
+  // Rows per page. Needed when the last page is not full.
+  intPageSize?: number;
   actionArrBtn?: string[];
   onChangePage?: (intPage: number) => void;
 };
 
 // Layout only wires the elements together; all building logic lives in the elements.
-export function AecTable({intTotalRows = 0,intMaxVisiblePages = 2, intInitialPage = 1, arrRows = [], arrColumns = [], strRowKey, onChangePage, actionArrBtn = []}: CommonTableProps<any>) {
-  const intPageSize = arrRows.length;
+export function AecTable({intTotalRows = 0,intMaxVisiblePages = 2, intInitialPage = 1, arrRows = [], arrColumns = [], strRowKey, onChangePage, actionArrBtn = [], intPageSize: intGivenPageSize, bolLoading, strEmptyText, strLoadingText, fncOnAction, hshActionLabels, strActionTitle}: CommonTableProps<any>) {
+  const intPageSize = Math.max(1, intGivenPageSize ?? arrRows.length);
   const [intCurrentPage, setIntCurrentPage] = useState(intInitialPage);
   const intTotalPages = Math.ceil(intTotalRows / intPageSize);
   const intStartIndex = 0
@@ -43,13 +45,21 @@ export function AecTable({intTotalRows = 0,intMaxVisiblePages = 2, intInitialPag
         arrActionBtn={actionArrBtn}
         strRowKey={strRowKey}
         intStartIndex={intStartIndex}
+        bolLoading={bolLoading}
+        strEmptyText={strEmptyText}
+        strLoadingText={strLoadingText}
+        fncOnAction={fncOnAction}
+        hshActionLabels={hshActionLabels}
+        strActionTitle={strActionTitle}
       />
-      <Aece_CommonTablePagination
-        intCurrentPage={intCurrentPage}
-        intTotalPages={intTotalPages}
-        intMaxVisiblePages={intMaxVisiblePages}
-        onChangePage={handleChangePage}
-      />
+      {intTotalPages > 1 ? (
+        <Aece_CommonTablePagination
+          intCurrentPage={intCurrentPage}
+          intTotalPages={intTotalPages}
+          intMaxVisiblePages={intMaxVisiblePages}
+          onChangePage={handleChangePage}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,10 +1,13 @@
+import json
 import time
 import uuid
+from threading import Thread
 
 import torch
 from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
 
 MODEL_NAME = "Qwen/Qwen2.5-0.5B-Instruct"  # đổi tên mô hình ở đây
 
@@ -32,11 +35,45 @@ class ChatRequest(BaseModel):
     messages: list[Message]
     max_tokens: int | None = 256
     temperature: float | None = 0.7
+    stream: bool | None = False
 
 
 @app.get("/v1/models")
 def list_models():
     return {"object": "list", "data": [{"id": MODEL_NAME, "object": "model"}]}
+
+
+def stream_answer(inputs, gen_kwargs):
+    """Yields the answer in the OpenAI streaming format while the model writes it."""
+    # The timeout ends the response if the generation thread fails.
+    streamer = TextIteratorStreamer(
+        tokenizer, skip_prompt=True, skip_special_tokens=True, timeout=120
+    )
+    Thread(
+        target=model.generate,
+        kwargs={**inputs, **gen_kwargs, "streamer": streamer},
+        daemon=True,
+    ).start()
+
+    chunk_id = f"chatcmpl-{uuid.uuid4().hex}"
+    created = int(time.time())
+
+    def to_event(delta, finish_reason=None):
+        chunk = {
+            "id": chunk_id,
+            "object": "chat.completion.chunk",
+            "created": created,
+            "model": MODEL_NAME,
+            "choices": [{"index": 0, "delta": delta, "finish_reason": finish_reason}],
+        }
+        return f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
+
+    yield to_event({"role": "assistant", "content": ""})
+    for text in streamer:
+        if text:
+            yield to_event({"content": text})
+    yield to_event({}, "stop")
+    yield "data: [DONE]\n\n"
 
 
 @app.post("/v1/chat/completions")
@@ -54,6 +91,11 @@ def chat(req: ChatRequest):
         gen_kwargs.update(do_sample=True, temperature=temperature)
     else:
         gen_kwargs.update(do_sample=False)
+
+    if req.stream:
+        return StreamingResponse(
+            stream_answer(inputs, gen_kwargs), media_type="text/event-stream"
+        )
 
     with torch.no_grad():
         output = model.generate(**inputs, **gen_kwargs)

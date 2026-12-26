@@ -11,6 +11,7 @@ namespace authen.common.BaseClass
     public abstract class BaseAuthenticationController : Controller
     {
 
+        [NonAction] // a helper, not an endpoint (it also broke the Swagger document)
         public JsonResult generateError()
         {
             Response.StatusCode = 400;

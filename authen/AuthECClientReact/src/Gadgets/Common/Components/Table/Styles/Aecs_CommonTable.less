@@ -64,3 +64,14 @@
     font-size: 13px;
   }
 }
+
+// Narrow screens: scroll sideways instead of squeezing the columns.
+@media (max-width: 760px) {
+  .common-table {
+    overflow-x: auto;
+
+    &__grid {
+      min-width: 640px;
+    }
+  }
+}

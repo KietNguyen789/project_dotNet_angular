@@ -13,6 +13,6 @@ export const objProcedureSignPage: ProcedurePageConfig = {
 export interface ProcedureSignDocValues {
   strDocId: string;
   strSignedBy: string;
-  // PNG (base64) from the signature pad; "" until the signature library is installed.
+  // PNG (base64) from the signature pad; "" when the document is not a PDF.
   strSignatureBase64: string;
 }

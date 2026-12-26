@@ -1,6 +1,7 @@
 // Store/Auth/Aecm_AuthSlice.ts
 import { createSlice } from "@reduxjs/toolkit";
-import type { AuthState } from "~/Models/Auth/Aecm_Auth";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import type { AuthState, AuthTokenResult } from "~/Models/Auth/Aecm_Auth";
 import { SignInThunk, SignUpThunk } from "./Aecc_AuthThunk";
 import {
   SalClearSession,
@@ -27,11 +28,19 @@ const objSlice = createSlice({
       state.strError = null;
       state.strNotice = null;
     },
+    sessionRefreshed: (state, objAction: PayloadAction<AuthTokenResult>) => {
+      state.objUser = objAction.payload.user;
+      state.strAccessToken = objAction.payload.accessToken;
+      state.strRefreshToken = objAction.payload.refreshToken;
+      localStorage.setItem("token", objAction.payload.accessToken);
+      SalSaveSession(objAction.payload);
+    },
     signedOut: (state) => {
       state.objUser = null;
       state.strAccessToken = null;
       state.strRefreshToken = null;
       localStorage.removeItem("token");
+      SalClearSession();
       window.location.assign("/auth");
     },
   },
@@ -70,5 +79,5 @@ const objSlice = createSlice({
   },
 });
 
-export const { messageCleared, signedOut } = objSlice.actions;
+export const { messageCleared, sessionRefreshed, signedOut } = objSlice.actions;
 export default objSlice.reducer;

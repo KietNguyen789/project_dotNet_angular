@@ -20,6 +20,8 @@ namespace authen.procedure.data.Models
     public class ProcedureDocActionRequest
     {
         public string? strDocId { get; set; }
+        // Sign only: PNG of the drawn signature, stamped onto a PDF document. Empty = not drawn.
+        public string? strSignatureBase64 { get; set; }
     }
 
     // ── Response model ─────────────────────────────────────────────────────────

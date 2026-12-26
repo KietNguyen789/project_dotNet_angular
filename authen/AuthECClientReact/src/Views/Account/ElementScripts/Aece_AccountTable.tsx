@@ -1,45 +1,111 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AecInput } from "~/Gadgets/Common/Components/Input";
 import { AecTable } from "~/Gadgets/Common/Components/Table";
 import type { CommonTableColumn } from "~/Gadgets/Common/Components/Table";
+import type { LabelTable } from "~/Gadgets/Aecg_Localization";
 import { useAppDispatch, useAppSelector } from "~/Gadgets/Aecg_Store";
+import { useDebounce } from "~/Gadgets/Aecg_UseDebounce";
+import type { AccountDto } from "~/Models/Account/Aecm_Account";
 import { GetAccountListThunk } from "~/Store/Account/Aecc_AccountThunk";
 import {
   selectAccountRows,
   selectAccountTotalRows,
 } from "~/Store/Account/Aecu_AccountSelector";
-//import type { AccountDto } from "~/Models/Account/Aecm_Account";
 
 const INT_PAGE_SIZE = 10;
 
-const arrColumns: CommonTableColumn<any>[] = [
-  { strKey: "id", strTitle: "ID", strWidth: "80px" },
-  { strKey: "userName", strTitle: "User name" },
-  { strKey: "email", strTitle: "Email" },
-];
+type AccountTableProps = {
+  // Changes when the list has to be loaded again.
+  intVersion: number;
+  bolCanDelete: boolean;
+  hshLocalLabels: LabelTable;
+  fncOnDelete: (objAccount: AccountDto) => void;
+};
 
-export function Aece_AccountTable() {
+export function Aece_AccountTable({
+  intVersion,
+  bolCanDelete,
+  hshLocalLabels,
+  fncOnDelete,
+}: AccountTableProps) {
   const fncDispatch = useAppDispatch();
   const arrRows = useAppSelector(selectAccountRows);
   const intTotalRows = useAppSelector(selectAccountTotalRows);
+  const [strSearch, setStrSearch] = useState("");
   const [intPageIndex, setIntPageIndex] = useState(1);
+  const strDelayedSearch = useDebounce(strSearch.trim());
+
+  const arrColumns = useMemo<CommonTableColumn<AccountDto>[]>(
+    () => [
+      { strKey: "fullName", strTitle: hshLocalLabels.RTXT_COL_FULL_NAME },
+      { strKey: "email", strTitle: hshLocalLabels.RTXT_COL_EMAIL },
+      { strKey: "role", strTitle: hshLocalLabels.RTXT_COL_ROLE },
+      {
+        strKey: "isActive",
+        strTitle: hshLocalLabels.RTXT_COL_STATUS,
+        renderCell: (objRow) => (
+          <span
+            className={`account-status${objRow.isActive ? "" : " account-status--locked"}`}
+          >
+            {objRow.isActive
+              ? hshLocalLabels.RTXT_STATUS_ACTIVE
+              : hshLocalLabels.RTXT_STATUS_LOCKED}
+          </span>
+        ),
+      },
+    ],
+    [hshLocalLabels],
+  );
 
   useEffect(() => {
     const objRequest = fncDispatch(
-      GetAccountListThunk({ search: "", page: 1, pageSize: INT_PAGE_SIZE }),
+      GetAccountListThunk({
+        search: strDelayedSearch,
+        page: intPageIndex,
+        pageSize: INT_PAGE_SIZE,
+      }),
     );
     return () => objRequest.abort();
-  }, [fncDispatch, intPageIndex]);
+  }, [fncDispatch, strDelayedSearch, intPageIndex, intVersion]);
+
+  function handleSearch(strValue: string) {
+    setStrSearch(strValue);
+    setIntPageIndex(1);
+  }
 
   return (
-    <div className="common-table">
-      <AecTable
-        arrRows={arrRows}
-        arrColumns={arrColumns}
-        actionArrBtn={["modify", "delete"]}
-        intTotalRows={intTotalRows}
-        strRowKey="id"
-        onChangePage={setIntPageIndex}
-      />
+    <div className="panel">
+      <div className="account-search">
+        <AecInput
+          type="search"
+          aria-label={hshLocalLabels.RTXT_ACCOUNT_SEARCH}
+          placeholder={hshLocalLabels.RTXT_ACCOUNT_SEARCH}
+          value={strSearch}
+          onChange={(objEvent) => handleSearch(objEvent.target.value)}
+        />
+      </div>
+      <div className="common-table">
+        <AecTable
+          // The table keeps its own page number; a new search starts at page 1 again.
+          key={strDelayedSearch}
+          arrRows={arrRows}
+          arrColumns={arrColumns}
+          actionArrBtn={bolCanDelete ? ["modify", "delete"] : []}
+          strActionTitle={hshLocalLabels.RTXT_COL_ACTION}
+          hshActionLabels={{
+            modify: hshLocalLabels.RTXT_MODIFY,
+            delete: hshLocalLabels.RTXT_LOCK,
+          }}
+          intTotalRows={intTotalRows}
+          intPageSize={INT_PAGE_SIZE}
+          strRowKey="id"
+          strEmptyText={hshLocalLabels.RTXT_ACCOUNT_EMPTY}
+          onChangePage={setIntPageIndex}
+          fncOnAction={(strAction, objRow) => {
+            if (strAction === "delete") fncOnDelete(objRow);
+          }}
+        />
+      </div>
     </div>
   );
 }

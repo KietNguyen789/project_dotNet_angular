@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.11.12315.225 stable
+VisualStudioVersion = 18.11.12315.225
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "authen", "authen\authen.csproj", "{5F364B86-B377-4B50-829F-8163AA1044B7}"
 EndProject
@@ -28,6 +28,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "authen.procedure.data", "authen.procedure.data\authen.procedure.data.csproj", "{6AC0C47E-EF37-48DC-B30C-470A52E9179B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "authen.procedure.web", "authen.procedure.web\authen.procedure.web.csproj", "{5454A71E-E111-48A9-B6FA-5B4A35E58B19}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "authen.tests", "authen.tests\authen.tests.csproj", "{5EF48236-66B3-4391-8E23-1630D37AAB95}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -147,6 +149,18 @@ Global
 		{5454A71E-E111-48A9-B6FA-5B4A35E58B19}.Release|x64.Build.0 = Release|Any CPU
 		{5454A71E-E111-48A9-B6FA-5B4A35E58B19}.Release|x86.ActiveCfg = Release|Any CPU
 		{5454A71E-E111-48A9-B6FA-5B4A35E58B19}.Release|x86.Build.0 = Release|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Debug|x64.Build.0 = Debug|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Debug|x86.Build.0 = Debug|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Release|x64.ActiveCfg = Release|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Release|x64.Build.0 = Release|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Release|x86.ActiveCfg = Release|Any CPU
+		{5EF48236-66B3-4391-8E23-1630D37AAB95}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

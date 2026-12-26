@@ -26,3 +26,9 @@ export async function SalAjxGetAccount(email: string): Promise<AccountDto> {
   });
   return await http<AccountDto>(`/sys_user.ctr/getElementById?${params}`);
 }
+
+// The server keeps the account and only locks it (soft delete).
+export async function SalAjxDeleteAccount(strId: string): Promise<void> {
+  const params = new URLSearchParams({ id: strId });
+  await http(`/sys_user.ctr/delete_user?${params}`, { method: "DELETE" });
+}

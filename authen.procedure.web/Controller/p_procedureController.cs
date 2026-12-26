@@ -3,7 +3,9 @@ using authen.Database.Mongodb.Collection;
 using authen.Database.System;
 using authen.procedure.data.DataAccess;
 using authen.procedure.data.Models;
+using authen.procedure.web.Services;
 using authen.system.data.DataAccess;
+using authen.system.web.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -71,6 +73,7 @@ namespace authen.procedure.web.Controller
         // ── Sign (saved -> signed) ─────────────────────────────────────────────
 
         [HttpPost]
+        [Audit("document.sign")]
         public async Task<IActionResult> update_sign_procedure([FromBody] ProcedureDocActionRequest request)
         {
             try
@@ -85,6 +88,9 @@ namespace authen.procedure.web.Controller
                 if (user == null || !user.isActive)
                     return Unauthorized(new { message = "User not found or banned." });
 
+                if (!string.IsNullOrEmpty(request!.strSignatureBase64))
+                    return await SignWithDrawing(request, ownerId, GetSignerName(user));
+
                 var (signed, result) = await _repo.Sign(request!.strDocId!, ownerId, GetSignerName(user));
                 return ToActionResult(signed, result, "Only a saved document can be signed.");
             }
@@ -97,6 +103,7 @@ namespace authen.procedure.web.Controller
         // ── Public (signed -> published) ───────────────────────────────────────
 
         [HttpPost]
+        [Audit("document.publish")]
         public async Task<IActionResult> update_public_procedure([FromBody] ProcedureDocActionRequest request)
         {
             try
@@ -116,6 +123,20 @@ namespace authen.procedure.web.Controller
         }
 
         // ── Helpers ────────────────────────────────────────────────────────────
+
+        private async Task<IActionResult> SignWithDrawing(
+            ProcedureDocActionRequest request, string ownerId, string signerName)
+        {
+            var doc = _repo.GetOwned(request.strDocId!, ownerId);
+            if (doc == null) return NotFound(new { message = "Document not found." });
+            if (doc.docType != "pdf")
+                return BadRequest(new { message = "A drawn signature can only be added to a PDF document." });
+            if (!PdfSignatureStamper.TryStamp(doc.content, request.strSignatureBase64!, out var stamped, out var error))
+                return BadRequest(new { message = error });
+
+            var (signed, result) = await _repo.SignStamped(doc.id, ownerId, signerName, stamped, doc.updatedAt);
+            return ToActionResult(signed, result, "Only a saved document can be signed.");
+        }
 
         private IActionResult ToActionResult(ProcedureDoc? doc, ProcedureOpResult result, string conflictMessage)
         {

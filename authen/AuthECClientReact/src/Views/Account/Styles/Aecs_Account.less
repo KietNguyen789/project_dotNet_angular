@@ -1,0 +1,81 @@
+.account-search {
+  max-width: 360px;
+  margin-bottom: 14px;
+}
+
+.account-status {
+  color: var(--text-h);
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+  }
+
+  &--locked::before {
+    background: #dc2626;
+  }
+}
+
+.common-table__btn {
+  margin-right: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  &--delete:hover {
+    border-color: #dc2626;
+    color: #dc2626;
+  }
+}
+
+.account-import {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14px;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-h);
+    text-align: left;
+    overflow-wrap: break-word;
+  }
+
+  &__error {
+    color: #dc2626;
+  }
+
+  input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text-h);
+    font: inherit;
+    cursor: pointer;
+  }
+}

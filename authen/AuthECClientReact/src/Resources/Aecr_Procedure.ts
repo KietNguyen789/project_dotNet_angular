@@ -67,7 +67,8 @@ const hshProcedureLabels: ResourceBundle = {
       "New file selected: {0}. Click Apply, then Save.",
     RTXT_SIGN_TITLE: "Sign document: {0}",
     RTXT_SIGN_PLACEHOLDER:
-      "The signature pad (e.g. signature_pad) will be mounted here once the library is installed.",
+      "Draw your signature here. It is placed on the last page of the PDF.",
+    RTXT_SIGN_CLEAR: "Clear",
     RTXT_SIGN_CONFIRM_TEXT:
       "Sign this document as {0}? A signed document can no longer be edited.",
     RTXT_PUBLIC_TITLE: "Publish document: {0}",
@@ -144,7 +145,8 @@ const hshProcedureLabels: ResourceBundle = {
     RTXT_EDITOR_FILE_REPLACED: "Đã chọn tệp mới: {0}. Bấm Áp dụng rồi Lưu.",
     RTXT_SIGN_TITLE: "Ký tài liệu: {0}",
     RTXT_SIGN_PLACEHOLDER:
-      "Khung ký (vd. signature_pad) sẽ được gắn vào đây sau khi cài thư viện.",
+      "Ký vào khung này. Chữ ký được đặt ở trang cuối của PDF.",
+    RTXT_SIGN_CLEAR: "Xóa",
     RTXT_SIGN_CONFIRM_TEXT:
       "Ký tài liệu này với tên {0}? Tài liệu đã ký sẽ không thể chỉnh sửa.",
     RTXT_PUBLIC_TITLE: "Công khai tài liệu: {0}",
@@ -222,7 +224,8 @@ const hshProcedureLabels: ResourceBundle = {
       "新しいファイルを選択しました: {0}。適用してから保存してください。",
     RTXT_SIGN_TITLE: "文書に署名: {0}",
     RTXT_SIGN_PLACEHOLDER:
-      "ライブラリ導入後、ここに署名パッド（例: signature_pad）が表示されます。",
+      "ここに署名してください。PDFの最後のページに配置されます。",
+    RTXT_SIGN_CLEAR: "消去",
     RTXT_SIGN_CONFIRM_TEXT:
       "{0} としてこの文書に署名しますか？署名後は編集できません。",
     RTXT_PUBLIC_TITLE: "文書を公開: {0}",

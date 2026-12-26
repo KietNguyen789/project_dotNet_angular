@@ -1,0 +1,49 @@
+.permission-matrix {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+
+  thead th {
+    color: var(--text-h);
+    font-size: 13px;
+  }
+
+  th:first-child {
+    color: var(--text-h);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  tfoot td {
+    border-bottom: 0;
+  }
+
+  code {
+    margin-left: 10px;
+    padding: 2px 8px;
+    background: var(--code-bg);
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent-fill);
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+}

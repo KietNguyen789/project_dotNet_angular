@@ -77,6 +77,28 @@ namespace authen.procedure.data.DataAccess
             return Transition(id, ownerId, ProcedureStatus.Saved, update);
         }
 
+        public ProcedureDoc? GetOwned(string id, string ownerId) =>
+            _context.procedureDoc_col.Find(d => d.id == id && d.ownerId == ownerId).FirstOrDefault();
+
+        // saved -> signed, together with the stamped file. `readAt` is the updatedAt of the version
+        // that was stamped: if the document was edited meanwhile, the signature is refused.
+        public async Task<(ProcedureDoc? doc, ProcedureOpResult result)> SignStamped(
+            string id, string ownerId, string signedBy, byte[] stampedContent, DateTime readAt)
+        {
+            var now = DateTime.UtcNow;
+            var update = Builders<ProcedureDoc>.Update
+                .Set(d => d.content, stampedContent)
+                .Set(d => d.status, ProcedureStatus.Signed)
+                .Set(d => d.signedBy, signedBy)
+                .Set(d => d.signedAt, now)
+                .Set(d => d.updatedAt, now);
+            var doc = await _context.procedureDoc_col.FindOneAndUpdateAsync(
+                d => d.id == id && d.ownerId == ownerId && d.status == ProcedureStatus.Saved && d.updatedAt == readAt,
+                update,
+                new FindOneAndUpdateOptions<ProcedureDoc> { ReturnDocument = ReturnDocument.After });
+            return (doc, doc != null ? ProcedureOpResult.Ok : ProcedureOpResult.Conflict);
+        }
+
         // signed -> published
         public Task<(ProcedureDoc? doc, ProcedureOpResult result)> Publish(string id, string ownerId)
         {

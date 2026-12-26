@@ -14,12 +14,17 @@ export type CommonTableGridProps<TObjRow> = {
   arrRows: TObjRow[];
   arrColumns: CommonTableColumn<TObjRow>[];
   arrActionBtn?: string[];
+  // Text of the action buttons and of their column; the action name is the default.
+  hshActionLabels?: Record<string, string>;
+  strActionTitle?: string;
   intStartIndex?: number;
   strRowKey?: keyof TObjRow & string;
   strEmptyText?: string;
   strLoadingText?: string;
   bolLoading?: boolean;
   onRowClick?: (objRow: TObjRow, intRowIndex: number) => void;
+  // Actions the table does not know itself ("modify" opens the profile page).
+  fncOnAction?: (strAction: string, objRow: TObjRow) => void;
 };
 
 function getRowKey<TObjRow>(
@@ -52,12 +57,15 @@ export function Aece_CommonTable<TObjRow>({
   arrRows,
   arrColumns,
   arrActionBtn = [],
+  hshActionLabels = {},
+  strActionTitle = "Action",
   intStartIndex = 0,
   strRowKey,
   strEmptyText = "No data",
   strLoadingText = "Loading...",
   bolLoading = false,
   onRowClick,
+  fncOnAction,
 }: CommonTableGridProps<TObjRow>) {
   const intColSpan = Math.max(1, arrColumns.length);
   const fncNavigate = useNavigate();
@@ -66,10 +74,8 @@ export function Aece_CommonTable<TObjRow>({
       case "modify":
         fncNavigate("/profile", { state: { objRow } });
         break;
-      case "delete":
-        console.log("delete");
-        break;
       default:
+        fncOnAction?.(key, objRow);
         break;
     }
   };
@@ -93,7 +99,7 @@ export function Aece_CommonTable<TObjRow>({
           ))}
           {arrActionBtn.length > 0 && (
             <th scope="col" className="common-table__action">
-              Action
+              {strActionTitle}
             </th>
           )}
         </tr>
@@ -140,7 +146,7 @@ export function Aece_CommonTable<TObjRow>({
                           className={`common-table__btn common-table__btn--${strBtn}`}
                           onClick={() => handleActionBtn(strBtn, objRow)}
                         >
-                          {strBtn}
+                          {hshActionLabels[strBtn] ?? strBtn}
                         </button>
                       );
                     })}

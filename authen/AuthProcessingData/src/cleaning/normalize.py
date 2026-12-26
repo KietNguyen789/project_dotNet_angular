@@ -361,3 +361,83 @@ def _normalize_atomic_value(objValue):
     if isinstance(objValue, str):
         return objValue.strip()
     return objValue
+
+def _split_composite_cell(objValue, strDelimiter):
+    """Tách 1 ô composite thành list các giá trị atomic (list rỗng nếu ô trống/NaN)."""
+    if isinstance(objValue, (list, tuple, set)):
+        arrItems = list(objValue)
+    elif pd.isna(objValue):
+        return []
+    elif strDelimiter is None:
+        return [objValue]
+    else:
+        arrItems = str(objValue).split(strDelimiter)
+
+    arrCleaned = []
+    for objItem in arrItems:
+        objItem = _normalize_atomic_value(objItem)
+        if objItem is not None and not (isinstance(objItem, str) and objItem == "") and not pd.isna(objItem):
+            arrCleaned.append(objItem)
+    return arrCleaned
+
+
+def seprate_composite_tables(dfData: pd.DataFrame, strKeyName: str = "row_id") -> list:
+    if not isinstance(strKeyName, str) or not strKeyName.strip() or strKeyName == "row_id":
+        raise ValueError("Phải chỉ định tên cột khóa hợp lệ và khác 'row_id'!")
+
+    if strKeyName in dfData.columns:
+        raise ValueError(f"Cột khóa '{strKeyName}' đã tồn tại trong dfData!")
+    """
+    Tách các cột composite/multi-value thành BẢNG RIÊNG thay vì explode vào cùng 1 bảng.
+
+    Explode nhiều cột trong cùng 1 bảng làm số dòng nhân lên (tích Descartes):
+    cột A có 3 giá trị, cột B có 4 giá trị -> 12 dòng cho 1 bản ghi gốc.
+    Hàm này giữ bảng chính 1 dòng/bản ghi và mỗi cột composite thành 1 bảng con
+    [strKeyName, <tên cột>] -> tổng số dòng chỉ là cộng (3 + 4), không phải nhân.
+
+    Returns:
+        list[pd.DataFrame]: [bảng chính, bảng con 1, bảng con 2, ...].
+        Bảng con có attrs["column"] = tên cột gốc. Nối lại bằng merge trên strKeyName khi cần.
+    """
+    if dfData is None or dfData.empty:
+        return [dfData]
+
+    dfMain = dfData.copy().reset_index(drop=True)
+    dfMain.insert(0, strKeyName, range(len(dfMain)))
+    arrChildTables = []
+
+    for strCol in list(dfData.columns):
+        srCol = dfMain[strCol]
+        srNonNull = srCol.dropna()
+        if srNonNull.empty:
+            continue
+
+        strDelimiter = None
+        bolIsListLike = srNonNull.apply(lambda objValue: isinstance(objValue, (list, tuple, set))).mean() > 0.5
+        if not bolIsListLike:
+            if not (pd.api.types.is_object_dtype(srCol) or pd.api.types.is_string_dtype(srCol)):
+                continue
+            srSampleStr = srNonNull.astype(str).str.strip()
+            srSampleStr = srSampleStr[srSampleStr != ""]
+            if srSampleStr.empty:
+                continue
+            strDelimiter = _detect_composite_delimiter(srSampleStr)
+            if strDelimiter is None:
+                continue
+
+        srSplit = srCol.apply(lambda objValue: _split_composite_cell(objValue, strDelimiter))
+        if not srSplit.apply(len).gt(1).any():
+            continue
+
+        #
+        dfChild = (
+            pd.DataFrame({strKeyName: dfMain[strKeyName], strCol: srSplit})
+            .explode(strCol, ignore_index=True)
+            .dropna(subset=[strCol])
+            .reset_index(drop=True)
+        )
+        dfChild.attrs["column"] = strCol
+        arrChildTables.append(dfChild)
+        dfMain = dfMain.drop(columns=[strCol])
+
+    return [dfMain] + arrChildTables

@@ -21,3 +21,8 @@ docker-compose*.yml
 
 # Angular dist (sẽ được build trong container)
 **/dist/
+
+
+# Generated frontend and local Python environment
+authen/wwwroot/
+.venv/

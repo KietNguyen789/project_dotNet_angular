@@ -1,5 +1,4 @@
 import { AecButton } from "../../Button";
-import { useState } from "react";
 
 export type CommonTablePaginationProps = {
   intCurrentPage: number;
@@ -17,36 +16,16 @@ function SalGetTablePageItems(
   intTotalPages: number,
   intMaxVisiblePages: number,
 ): CommonTablePageItem[] {
-  if (intTotalPages <= 0) return [];
-
+  // First page, last page, and the pages around the current one.
   const arrPageItems: CommonTablePageItem[] = [];
-
-  if (intMaxVisiblePages >= intTotalPages) {
-    for (let intPage = intCurrentPage; intPage <= intTotalPages; intPage++) {
-      arrPageItems.push(intPage);
-    }
-  } else {
-    const intHalfVisiblePages = Math.floor(intMaxVisiblePages / 2);
-    let intStartPage = Math.max(1, intCurrentPage - intHalfVisiblePages);
-    let intEndPage = Math.min(
-      intTotalPages,
-      intCurrentPage + intHalfVisiblePages,
-    );
-    for (
-      let intPage = intStartPage;
-      intPage < intStartPage + intHalfVisiblePages;
-      intPage++
-    ) {
-      arrPageItems.push(intPage);
-    }
-    arrPageItems.push("ellipsis");
-    for (
-      let intPage = intEndPage;
-      intPage > intEndPage - intHalfVisiblePages;
-      intPage--
-    ) {
-      arrPageItems.push(intPage);
-    }
+  const intRange = Math.max(1, Math.floor(intMaxVisiblePages / 2));
+  for (let intPage = 1; intPage <= intTotalPages; intPage++) {
+    const bolVisible =
+      intPage === 1 ||
+      intPage === intTotalPages ||
+      Math.abs(intPage - intCurrentPage) <= intRange;
+    if (bolVisible) arrPageItems.push(intPage);
+    else if (arrPageItems.at(-1) !== "ellipsis") arrPageItems.push("ellipsis");
   }
   return arrPageItems;
 }

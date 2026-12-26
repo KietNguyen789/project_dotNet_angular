@@ -31,6 +31,22 @@ namespace authen.procedure.data.DataAccess
                 .ToList();
         }
 
+        // Newest documents of the user, without the file content.
+        public Task<List<DocumentSummary>> GetSummaries(string ownerId, int limit, CancellationToken token = default) =>
+            _context.procedureDoc_col
+                .Find(d => d.ownerId == ownerId)
+                .SortByDescending(d => d.createdAt)
+                .Limit(limit)
+                .Project(d => new DocumentSummary
+                {
+                    name = d.docName,
+                    type = d.docType,
+                    status = d.status,
+                    createdAt = d.createdAt,
+                    updatedAt = d.updatedAt
+                })
+                .ToListAsync(token);
+
         private ProcedureDoc? GetById(string id) =>
             _context.procedureDoc_col.Find(d => d.id == id).FirstOrDefault();
 

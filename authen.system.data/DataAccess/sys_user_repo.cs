@@ -3,6 +3,7 @@ using authen.Database.System;
 using authen.system.data.Models;
 using MongoDB.Driver;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace authen.system.data.DataAccess
 {
@@ -22,6 +23,9 @@ namespace authen.system.data.DataAccess
 
         public User? GetById(string id) =>
             _context.sys_user_col.Find(u => u.id == id).FirstOrDefault();
+
+        public bool HasAdmin() =>
+            _context.sys_user_col.Find(u => u.role == "Admin" && u.isActive).Any();
 
         public PagedResult<UserDto> GetPaged(int page, int pageSize, string? search)
         {
@@ -134,26 +138,36 @@ namespace authen.system.data.DataAccess
             await _context.refreshToken_col.UpdateManyAsync(
                 t => t.userId == userId && !t.isRevoked, revokeUpdate);
 
+            // Only the hash is stored: a leaked database does not leak usable sessions.
+            var rawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
             var token = new RefreshToken
             {
                 userId = userId,
-                token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)),
+                token = HashToken(rawToken),
                 expiresAt = DateTime.UtcNow.AddDays(7),
                 createdAt = DateTime.UtcNow
             };
             await _context.refreshToken_col.InsertOneAsync(token);
+            token.token = rawToken;
             return token;
         }
 
-        public RefreshToken? GetRefreshToken(string token) =>
-            _context.refreshToken_col
-                .Find(t => t.token == token && !t.isRevoked && t.expiresAt > DateTime.UtcNow)
+        private static string HashToken(string token) =>
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+        public RefreshToken? GetRefreshToken(string token)
+        {
+            var hash = HashToken(token);
+            return _context.refreshToken_col
+                .Find(t => t.token == hash && !t.isRevoked && t.expiresAt > DateTime.UtcNow)
                 .FirstOrDefault();
+        }
 
         public async Task RevokeRefreshToken(string token)
         {
             var update = Builders<RefreshToken>.Update.Set(t => t.isRevoked, true);
-            await _context.refreshToken_col.UpdateOneAsync(t => t.token == token, update);
+            var hash = HashToken(token);
+            await _context.refreshToken_col.UpdateOneAsync(t => t.token == hash, update);
         }
 
         // ── Helper ─────────────────────────────────────────────────────────────

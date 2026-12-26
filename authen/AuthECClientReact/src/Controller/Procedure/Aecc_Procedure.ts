@@ -48,33 +48,6 @@ export function SalGetCurrentUserName(): string {
   );
 }
 
-// Loads a stored document of the current user, or throws.
-async function getOwnedDoc(strDocId: string): Promise<ProcedureDocDto> {
-  // const objDoc = await objDocStorage.getById(strDocId);
-  // if (!objDoc || objDoc.strOwnerId !== SalGetCurrentUserId()) {
-  //   throw new Error("Document not found");
-  // }
-  const objEmptyDoc: ProcedureDocDto = {
-    strDocId: "",
-    strOwnerId: "",
-    strDocName: "",
-    strDocType: "pdf",
-    strMimeType: "",
-    strFileExtension: "",
-    strContentBase64: "",
-    strStatus: "draft",
-    bolDirty: false,
-    strCreatedAt: "",
-    strUpdatedAt: "",
-    strSignedBy: "",
-    strSignedAt: "",
-    strPublishedAt: "",
-  };
-  return new Promise<ProcedureDocDto>((resolve) => {
-    resolve(objEmptyDoc);
-  });
-}
-
 // Documents of the current user. Each page passes the statuses it shows
 // (e.g. ["saved", "signed"]); no statuses = every document.
 export async function SalAjxGetProcedureDocList(
@@ -103,7 +76,6 @@ export async function SalAjxSaveProcedureDoc(
     bolDirty: false,
     strUpdatedAt: new Date().toISOString(),
   });
-  console.log(strBody);
 
   return await http<ProcedureDocDto>("/p_procedure.ctr/update_procedure", {
     method: "POST",
@@ -113,61 +85,27 @@ export async function SalAjxSaveProcedureDoc(
   //objDocStorage.save();
 }
 
+// The server checks the owner and the status, and sets the signer and the dates itself.
 export async function SalAjxSignProcedureDoc(
   objValues: ProcedureSignDocValues,
 ): Promise<ProcedureDocDto> {
-  const objDoc = await getOwnedDoc(objValues.strDocId);
-  if (objDoc.strStatus !== "saved") {
-    throw new Error("Only a saved document can be signed");
-  }
-  // TODO(signature library): stamp objValues.strSignatureBase64 onto the file here
-  // (server side, e.g. DevExpress PdfDocumentProcessor) once the API exists.
-  const strNow = new Date().toISOString();
   return await http<ProcedureDocDto>("/p_procedure.ctr/update_sign_procedure", {
     method: "POST",
     body: JSON.stringify({
-      ...objDoc,
-      strStatus: "signed",
-      strSignedBy: objValues.strSignedBy,
-      strSignedAt: strNow,
-      strUpdatedAt: strNow,
+      strDocId: objValues.strDocId,
+      strSignatureBase64: objValues.strSignatureBase64,
     }),
-    headers: {},
   });
-  // objDocStorage.save({
-  //   ...objDoc,
-  //   strStatus: "signed",
-  //   strSignedBy: objValues.strSignedBy,
-  //   strSignedAt: strNow,
-  //   strUpdatedAt: strNow,
-  // });
 }
 
 export async function SalAjxPublicProcedureDoc(
   objValues: ProcedurePublicDocValues,
 ): Promise<ProcedureDocDto> {
-  const objDoc = await getOwnedDoc(objValues.strDocId);
-  if (objDoc.strStatus !== "signed") {
-    throw new Error("Only a signed document can be published");
-  }
-  const strNow = new Date().toISOString();
   return await http<ProcedureDocDto>(
     "/p_procedure.ctr/update_public_procedure",
     {
       method: "POST",
-      body: JSON.stringify({
-        ...objDoc,
-        strStatus: "published",
-        strPublishedAt: strNow,
-        strUpdatedAt: strNow,
-      }),
-      headers: {},
+      body: JSON.stringify({ strDocId: objValues.strDocId }),
     },
   );
-  // objDocStorage.save({
-  //   ...objDoc,
-  //   strStatus: "published",
-  //   strPublishedAt: strNow,
-  //   strUpdatedAt: strNow,
-  // });
 }

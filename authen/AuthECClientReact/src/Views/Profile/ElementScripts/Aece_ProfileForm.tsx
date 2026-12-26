@@ -114,7 +114,7 @@ export function Aece_ProfileForm(objProps: ProfileFormProps) {
         />
 
         <AecInput
-          strLabel="Phone_number"
+          strLabel="Phone number"
           type="tel"
           value={objFormValues.db.phone_number}
           strError={objErrors.phone_number}

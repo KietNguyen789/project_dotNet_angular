@@ -45,3 +45,11 @@ export async function SalAjxSignUp(
     password: objValues.password,
   });
 }
+
+export async function SalAjxSignOut(
+  strRefreshToken: string,
+): Promise<AuthMessageResult> {
+  return await SalAjxPostAuth<AuthMessageResult>("logout", {
+    refreshToken: strRefreshToken,
+  });
+}

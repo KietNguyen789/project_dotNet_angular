@@ -1,10 +1,13 @@
 using authen.common.BaseClass;
 using authen.common.Helpers;
+using authen.common.Security;
 using authen.Database.Mongodb.Collection;
 using authen.system.data.DataAccess;
 using authen.system.data.Models;
+using authen.system.web.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
@@ -34,6 +37,7 @@ namespace authen.system.web.Controller
 
         [AllowAnonymous]
         [HttpPost]
+        [EnableRateLimiting("auth-ip")]
         // this is test
         public async Task<IActionResult> sign_up([FromBody] JObject json)
         {
@@ -69,6 +73,7 @@ namespace authen.system.web.Controller
 
         [AllowAnonymous]
         [HttpPost]
+        [EnableRateLimiting("auth-ip")]
         public async Task<IActionResult> Authenticate([FromBody] JObject json)
         {
             try
@@ -82,6 +87,13 @@ namespace authen.system.web.Controller
                     return BadRequest(new { message = "Account is banned." });
                 if (!VerifyPasswordHash(model.password, user.PasswordHash, user.PasswordSalt))
                     return BadRequest(new { message = "Incorrect password." });
+
+                // Accounts created with the older hash move to the current one at their next login.
+                if (PasswordHasher.NeedsRehash(user.PasswordHash))
+                {
+                    CreatePasswordHash(model.password, out var newHash, out var newSalt);
+                    await _repo.UpdatePassword(user.id, newHash, newSalt);
+                }
 
                 await _repo.UpdateLastLogin(user.id);
 
@@ -214,12 +226,15 @@ namespace authen.system.web.Controller
                 if (emailOwner != null && emailOwner.id != user.id)
                     return BadRequest(new { message = "Email already exists." });
 
-                // The role (Position) can be changed by whoever may edit this profile.
+                // The role decides the permissions, so only an Admin may change it. The one exception
+                // is the first Admin of a new installation, when nobody else could grant the role.
                 var role = user.role;
                 if (!string.IsNullOrEmpty(db.role) && db.role != user.role)
                 {
                     if (db.role != "Admin" && db.role != "User")
                         return BadRequest(new { message = "Role must be 'Admin' or 'User'." });
+                    if (!isAdmin && _repo.HasAdmin())
+                        return StatusCode(403, new { message = "Only an Admin can change the role." });
                     role = model.db.role;
                 }
 
@@ -311,6 +326,7 @@ namespace authen.system.web.Controller
 
         [Authorize(Roles = "Admin")]
         [HttpPut]
+        [Audit("user.role")]
         public async Task<IActionResult> update_role(string id, [FromBody] JObject json)
         {
             var role = json["role"]?.ToString();
@@ -322,6 +338,7 @@ namespace authen.system.web.Controller
 
         [Authorize(Roles = "Admin")]
         [HttpPut]
+        [Audit("user.ban")]
         public async Task<IActionResult> toggle_ban(string id)
         {
             var user = _repo.GetById(id);
@@ -332,6 +349,7 @@ namespace authen.system.web.Controller
 
         [Authorize(Roles = "Admin")]
         [HttpDelete]
+        [Audit("user.delete")]
         public async Task<IActionResult> delete_user(string id)
         {
             var user = _repo.GetById(id);
@@ -355,6 +373,8 @@ namespace authen.system.web.Controller
                     new Claim("fullName", user.fullName ?? ""),
                     new Claim("gender", user.gender.ToString()),
                 }),
+                Issuer = _appsetting.Issuer,
+                Audience = _appsetting.Audience,
                 Expires = DateTime.UtcNow.AddMinutes(_appsetting.ExpireMinutes),
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
@@ -365,16 +385,12 @@ namespace authen.system.web.Controller
 
         private static void CreatePasswordHash(string password, out byte[] hash, out byte[] salt)
         {
-            using var hmac = new System.Security.Cryptography.HMACSHA512();
-            salt = hmac.Key;
-            hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
+            PasswordHasher.Hash(password, out hash, out salt);
         }
 
         private static bool VerifyPasswordHash(string password, byte[] storedHash, byte[] storedSalt)
         {
-            using var hmac = new System.Security.Cryptography.HMACSHA512(storedSalt);
-            var computed = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
-            return computed.SequenceEqual(storedHash);
+            return PasswordHasher.Verify(password, storedHash, storedSalt);
         }
     }
 }

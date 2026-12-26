@@ -1,0 +1,66 @@
+import { SalRegisterLocalLabels } from "~/Gadgets/Aecg_Localization";
+import type { ResourceBundle } from "~/Gadgets/Aecg_Localization";
+
+export const STR_DASHBOARD_RESOURCE = "Aecr_Dashboard";
+
+const hshDashboardLabels: ResourceBundle = {
+  en: {
+    RTXT_DASHBOARD_TITLE: "Dashboard",
+    RTXT_DASHBOARD_DESC: "Accounts and documents at a glance.",
+    RTXT_STAT_TOTAL: "Users",
+    RTXT_STAT_ACTIVE: "Active users",
+    RTXT_STAT_ADMIN: "Administrators",
+    RTXT_STAT_TODAY: "New today",
+    RTXT_CHART_SIGNUPS: "New users per month, last 12 months",
+    RTXT_CHART_USERS: "Users",
+    RTXT_CHART_DOCUMENTS: "Documents by status",
+    RTXT_CHART_DOCUMENT_COUNT: "Documents",
+    RTXT_CHART_GENDER: "Users by gender",
+    RTXT_CHART_SHOW_DATA: "Show data",
+    RTXT_STATUS_SAVED: "Waiting for signature",
+    RTXT_STATUS_SIGNED: "Signed",
+    RTXT_STATUS_PUBLISHED: "Published",
+    RTXT_GENDER_MALE: "Male",
+    RTXT_GENDER_FEMALE: "Female or not given",
+  },
+  vi: {
+    RTXT_DASHBOARD_TITLE: "Thống kê",
+    RTXT_DASHBOARD_DESC: "Tổng quan tài khoản và tài liệu.",
+    RTXT_STAT_TOTAL: "Người dùng",
+    RTXT_STAT_ACTIVE: "Đang hoạt động",
+    RTXT_STAT_ADMIN: "Quản trị viên",
+    RTXT_STAT_TODAY: "Mới hôm nay",
+    RTXT_CHART_SIGNUPS: "Người dùng mới theo tháng, 12 tháng gần nhất",
+    RTXT_CHART_USERS: "Người dùng",
+    RTXT_CHART_DOCUMENTS: "Tài liệu theo trạng thái",
+    RTXT_CHART_DOCUMENT_COUNT: "Tài liệu",
+    RTXT_CHART_GENDER: "Người dùng theo giới tính",
+    RTXT_CHART_SHOW_DATA: "Xem số liệu",
+    RTXT_STATUS_SAVED: "Chờ ký",
+    RTXT_STATUS_SIGNED: "Đã ký",
+    RTXT_STATUS_PUBLISHED: "Đã công khai",
+    RTXT_GENDER_MALE: "Nam",
+    RTXT_GENDER_FEMALE: "Nữ hoặc chưa khai báo",
+  },
+  ja: {
+    RTXT_DASHBOARD_TITLE: "ダッシュボード",
+    RTXT_DASHBOARD_DESC: "アカウントと文書の概要。",
+    RTXT_STAT_TOTAL: "ユーザー",
+    RTXT_STAT_ACTIVE: "有効なユーザー",
+    RTXT_STAT_ADMIN: "管理者",
+    RTXT_STAT_TODAY: "本日の新規",
+    RTXT_CHART_SIGNUPS: "月別の新規ユーザー（過去12か月）",
+    RTXT_CHART_USERS: "ユーザー",
+    RTXT_CHART_DOCUMENTS: "状態別の文書",
+    RTXT_CHART_DOCUMENT_COUNT: "文書",
+    RTXT_CHART_GENDER: "性別ごとのユーザー",
+    RTXT_CHART_SHOW_DATA: "データを表示",
+    RTXT_STATUS_SAVED: "署名待ち",
+    RTXT_STATUS_SIGNED: "署名済み",
+    RTXT_STATUS_PUBLISHED: "公開済み",
+    RTXT_GENDER_MALE: "男性",
+    RTXT_GENDER_FEMALE: "女性または未入力",
+  },
+};
+
+SalRegisterLocalLabels(STR_DASHBOARD_RESOURCE, hshDashboardLabels);

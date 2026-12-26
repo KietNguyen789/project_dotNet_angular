@@ -1,0 +1,21 @@
+.audit-search {
+  max-width: 360px;
+  margin-bottom: 14px;
+}
+
+.audit-result {
+  color: var(--text-h);
+  white-space: nowrap;
+
+  &::before {
+    content: "✓";
+    margin-right: 6px;
+    color: #16a34a;
+    font-weight: 700;
+  }
+
+  &--failed::before {
+    content: "✕";
+    color: #dc2626;
+  }
+}
