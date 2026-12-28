@@ -58,7 +58,7 @@ namespace authen.system.web.Controller
                 model.db.date_of_birth = model.date_of_birth;
                 model.db.PasswordHash = hash;
                 model.db.PasswordSalt = salt;
-                model.db.role = Roles.Customer;
+                model.db.role = Roles.Admin;
                 model.db.isActive = true;
                 model.db.createdAt = DateTime.UtcNow;
 
