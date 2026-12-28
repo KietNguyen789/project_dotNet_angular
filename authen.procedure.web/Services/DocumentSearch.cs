@@ -70,6 +70,10 @@ namespace authen.procedure.web.Services
         public static IEnumerable<string> SplitSentences(string text) =>
             text.Split('\n').SelectMany(line => SentenceEnd.Split(line.Trim())).Where(s => s.Length > 0);
 
+        // 1. context -> feature_extraction.text.TfidfVectorizer (ngram, idf) -> text -> vector + + BM25
+        // 2. bi encoder + ANN: approximate KNN: exact
+        // hybrid: RRF -> k docs
+
         // BM25 of each text, and the share of the question's words it has (rare words weigh more).
         private static (double Bm25, double Coverage)[] Measure(string question, IReadOnlyList<string> texts)
         {
