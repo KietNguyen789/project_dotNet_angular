@@ -23,6 +23,7 @@
    <ItemGroup>
      <PackageReference Include="Microsoft.SemanticKernel" Version="1.82.0" />
      <PackageReference Include="ModelContextProtocol" Version="1.4.2" />
+     <PackageReference Include="PdfPig" Version="0.1.16" />
      <PackageReference Include="PDFsharp" Version="6.2.4" />
    </ItemGroup>
 

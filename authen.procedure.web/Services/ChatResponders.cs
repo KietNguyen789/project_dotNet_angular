@@ -11,7 +11,11 @@ namespace authen.procedure.web.Services
         string Question,
         string Language,
         IReadOnlyList<ChatTurn> History,
-        IReadOnlyList<DocumentSummary> Documents);
+        IReadOnlyList<DocumentSummary> Documents)
+    {
+        // Text from the files. Only the question and answer feature fills it (DocumentQaService).
+        public IReadOnlyList<DocumentPassage> Passages { get; init; } = Array.Empty<DocumentPassage>();
+    }
 
     // One way of answering (Strategy): the language model, or fixed rules.
     public interface IChatResponder
@@ -23,16 +27,26 @@ namespace authen.procedure.web.Services
     public sealed class LlmResponder : IChatResponder
     {
         private readonly Kernel _kernel;
-        public LlmResponder(Kernel kernel) => _kernel = kernel;
+        private readonly Func<ChatContext, PiiMasker, ChatHistory> _buildHistory;
+        private readonly int _maxTokens;
+
+        // buildHistory: another prompt than the one about the document list.
+        public LlmResponder(Kernel kernel,
+            Func<ChatContext, PiiMasker, ChatHistory>? buildHistory = null, int maxTokens = 400)
+        {
+            _kernel = kernel;
+            _buildHistory = buildHistory ?? BuildHistory;
+            _maxTokens = maxTokens;
+        }
 
         public async IAsyncEnumerable<string> AnswerAsync(
             ChatContext context, [EnumeratorCancellation] CancellationToken token)
         {
             var masker = new PiiMasker();
             var chat = _kernel.GetRequiredService<IChatCompletionService>();
-            var settings = new OpenAIPromptExecutionSettings { MaxTokens = 400, Temperature = 0.2 };
+            var settings = new OpenAIPromptExecutionSettings { MaxTokens = _maxTokens, Temperature = 0.2 };
             var stream = chat.GetStreamingChatMessageContentsAsync(
-                BuildHistory(context, masker), settings, _kernel, token);
+                _buildHistory(context, masker), settings, _kernel, token);
 
             await foreach (var text in masker.UnmaskStream(ReadText(stream)).WithCancellation(token))
                 yield return text;

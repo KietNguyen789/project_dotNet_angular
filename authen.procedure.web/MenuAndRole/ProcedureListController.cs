@@ -8,7 +8,8 @@ namespace authen.procedure.web.MenuAndRole
         public static List<ControllerAppModel> list_controller = new List<ControllerAppModel>()
         {
             p_procedureController.declare,
-            p_llmserverController.declare
+            p_llmserverController.declare,
+            p_documentqaController.declare
         };
     }
 }

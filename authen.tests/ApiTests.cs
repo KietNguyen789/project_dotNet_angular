@@ -111,6 +111,7 @@ namespace authen.tests
         [InlineData("Shopkeeper", "/shop_product.ctr/get_managed_list", HttpStatusCode.ServiceUnavailable)]
         [InlineData("Shopkeeper", "/shop_order.ctr/get_my_orders", HttpStatusCode.Forbidden)]
         [InlineData("Shopkeeper", "/sys_user.ctr/getElementById", HttpStatusCode.Forbidden)]
+        [InlineData("Customer", "/p_documentqa.ctr/get_list_document", HttpStatusCode.Forbidden)]
         [InlineData("Admin", "/shop_product.ctr/get_managed_list", HttpStatusCode.ServiceUnavailable)]
         [InlineData("Admin", "/shop_order.ctr/get_my_orders", HttpStatusCode.ServiceUnavailable)]
         public async Task Each_role_reaches_only_its_own_actions(string role, string url, HttpStatusCode expected) =>

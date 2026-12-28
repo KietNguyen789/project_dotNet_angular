@@ -31,6 +31,14 @@ namespace authen.extensions
                 new LlmResponder(s.GetRequiredService<Kernel>()),
                 new RuleResponder(),
                 s.GetRequiredService<ILogger<ChatService>>()));
+            // Its own ChatService: another prompt, and more time because the prompt is much longer.
+            services.AddSingleton(s => new DocumentQaService(
+                new ChatService(
+                    new LlmResponder(s.GetRequiredService<Kernel>(), DocumentPrompt.BuildHistory, maxTokens: 800),
+                    new PassageResponder(),
+                    s.GetRequiredService<ILogger<ChatService>>(),
+                    firstAnswerTimeout: TimeSpan.FromSeconds(60)),
+                s.GetRequiredService<ILogger<DocumentQaService>>()));
             // Stateless: every call carries its own token, so no session has to be kept on this server.
             services.AddMcpServer().WithHttpTransport(o => o.Stateless = true).WithTools<DocumentTools>();
 

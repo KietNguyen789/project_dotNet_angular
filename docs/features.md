@@ -43,6 +43,7 @@ Details, measurements and a deadlock to try: [shop.md](shop.md).
 | Chat with Semantic Kernel, streamed to the page | `ChatResponders.cs`, `Aecc_Assistant.ts` |
 | Fallback and circuit breaker when the model is down | `ChatService.cs` |
 | Personal data masked before the prompt | `PiiMasker.cs` |
+| Answers from the content of PDF, Word and Excel files, with sources ([document-qa.md](document-qa.md)) | `p_documentqaController.cs`, `DocumentQaService.cs` |
 | MCP server with a tool that lists the caller's documents | `DocumentTools.cs`, address `/mcp` |
 | Model server in the OpenAI format, with streaming | `authen/AuthLLMServer/main.py` |
 
@@ -87,7 +88,7 @@ Details, measurements and a deadlock to try: [shop.md](shop.md).
 | Elasticsearch, Lucene | The lists are small. MongoDB filters are enough |
 | OpenIddict, SAML, Auth0 | The application has one client and its own accounts |
 | Two-factor sign-in (TOTP) | Useful, not built yet. It changes the sign-in flow and needs recovery codes |
-| RAG with vectors | The assistant answers from names, types, statuses and dates. It does not read the files |
+| Search by meaning (vectors) | Questions about file contents use a keyword search. It needs no extra database |
 | Several cooperating agents | One assistant with one task |
 | SignalR | The assistant uses server-sent events and an export is polled, so no two-way channel is needed |
 | SFTP, mTLS, Polly | There is no external partner system. The one external call, the model, has its own circuit breaker |
