@@ -11,10 +11,15 @@ namespace authen.common.Security
         public const string AuditView = "audit.view";
         public const string PermissionManage = "permission.manage";
         public const string AiUse = "ai.use";
+        public const string UserView = "user.view";
+        public const string ProductView = "product.view";
+        public const string ProductManage = "product.manage";
+        public const string OrderCreate = "order.create";
 
         public static readonly IReadOnlyList<string> All = new[]
         {
-            ReportView, UserExport, UserImport, AuditView, PermissionManage, AiUse
+            ReportView, UserView, UserExport, UserImport, AuditView, PermissionManage, AiUse,
+            ProductView, ProductManage, OrderCreate
         };
     }
 
@@ -22,13 +27,18 @@ namespace authen.common.Security
     {
         public const string Admin = "Admin";
         public const string User = "User";
-        public static readonly IReadOnlyList<string> All = new[] { Admin, User };
+        public const string Shopkeeper = "Shopkeeper";
+        public const string Customer = "Customer";
+        // Built in. An administrator can add more; those are stored with their permissions.
+        public static readonly IReadOnlyList<string> All = new[] { Admin, Shopkeeper, Customer, User };
 
         // Used until an administrator saves another choice for the role.
         public static IReadOnlySet<string> DefaultPermissions(string role) => role switch
         {
             Admin => Permissions.All.ToHashSet(),
-            User => new HashSet<string> { Permissions.ReportView, Permissions.AiUse },
+            User => new HashSet<string> { Permissions.ReportView, Permissions.AiUse, Permissions.UserView },
+            Shopkeeper => new HashSet<string> { Permissions.ProductView, Permissions.ProductManage },
+            Customer => new HashSet<string> { Permissions.ProductView, Permissions.OrderCreate },
             _ => new HashSet<string>()
         };
     }

@@ -17,6 +17,8 @@ COPY authen/authen.csproj authen/
 COPY authen.system.web/authen.system.web.csproj authen.system.web/
 COPY authen.procedure.web/authen.procedure.web.csproj authen.procedure.web/
 COPY authen.procedure.data/authen.procedure.data.csproj authen.procedure.data/
+COPY authen.shop.web/authen.shop.web.csproj authen.shop.web/
+COPY authen.shop.data/authen.shop.data.csproj authen.shop.data/
 COPY authen.common.web/authen.common.web.csproj authen.common.web/
 COPY authen.common/authen.common.csproj authen.common/
 COPY authen.common.data/authen.common.data.csproj authen.common.data/

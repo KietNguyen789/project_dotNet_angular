@@ -34,7 +34,9 @@ test("an expired access token is renewed once for all waiting requests", async (
   const fncExpired = (objReply: { json: unknown }) =>
     intRefreshCount === 0 ? { status: 401, json: {} } : objReply;
   await mockApi(page, "Admin", {
-    get_my_permissions: () => fncExpired({ json: ["audit.view"] }),
+    get_my_permissions: () => ({ json: ["audit.view", "user.view"] }),
+    // The Users page sends these two together.
+    get_matrix: () => fncExpired({ json: { arrPermissions: [], arrRoles: [] } }),
     getListUse: () => fncExpired({ json: { data: [], total: 0, page: 1, pageSize: 10, totalPages: 0 } }),
     refresh_token: () => {
       intRefreshCount++;

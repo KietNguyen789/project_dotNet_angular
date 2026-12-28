@@ -5,7 +5,11 @@ export type PermissionName =
   | "user.import"
   | "audit.view"
   | "permission.manage"
-  | "ai.use";
+  | "ai.use"
+  | "user.view"
+  | "product.view"
+  | "product.manage"
+  | "order.create";
 
 export interface RolePermissionDto {
   strRole: string;
@@ -22,6 +26,11 @@ export interface PermissionMatrixDto {
 export interface PermissionState {
   arrPermissions: PermissionName[];
   strStatus: "idle" | "loading" | "ready" | "failed";
+}
+
+// "user.export" -> "RTXT_PERM_USER_EXPORT"
+export function getPermissionLabelKey(strPermission: PermissionName): string {
+  return `RTXT_PERM_${strPermission.replace(".", "_").toUpperCase()}`;
 }
 
 export function togglePermission(

@@ -28,6 +28,21 @@ const Aecl_Audit = lazy(async () => ({
 const Aecl_Assistant = lazy(async () => ({
   default: (await import("~/Views/Assistant/LayoutScripts/Aecl_Assistant")).Aecl_Assistant,
 }));
+const Aecl_Shop = lazy(async () => ({
+  default: (await import("~/Views/Shop/LayoutScripts/Aecl_Shop")).Aecl_Shop,
+}));
+const Aecl_ShopDetail = lazy(async () => ({
+  default: (await import("~/Views/Shop/LayoutScripts/Aecl_ShopDetail")).Aecl_ShopDetail,
+}));
+const Aecl_ShopOrders = lazy(async () => ({
+  default: (await import("~/Views/Shop/LayoutScripts/Aecl_ShopOrders")).Aecl_ShopOrders,
+}));
+const Aecl_ShopOrder = lazy(async () => ({
+  default: (await import("~/Views/Shop/LayoutScripts/Aecl_ShopOrder")).Aecl_ShopOrder,
+}));
+const Aecl_ShopManage = lazy(async () => ({
+  default: (await import("~/Views/Shop/LayoutScripts/Aecl_ShopManage")).Aecl_ShopManage,
+}));
 const Aecl_Procedure = lazy(async () => ({
   default: (await import("~/Views/Procedure/LayoutScripts/Aecl_Procedure")).Aecl_Procedure,
 }));
@@ -57,7 +72,20 @@ function App() {
           <Route element={<Aecl_Shell />}>
             <Route path="/" element={<Aecl_Home />} />
             <Route path="/home" element={<Navigate to="/" replace />} />
-            <Route path="/admin" element={<Aecl_Account />} />
+            <Route element={<Aecg_RequirePermission strPermission="user.view" />}>
+              <Route path="/admin" element={<Aecl_Account />} />
+            </Route>
+            <Route element={<Aecg_RequirePermission strPermission="product.view" />}>
+              <Route path="/shop" element={<Aecl_Shop />} />
+              <Route path="/shop/:id" element={<Aecl_ShopDetail />} />
+            </Route>
+            <Route element={<Aecg_RequirePermission strPermission="order.create" />}>
+              <Route path="/orders" element={<Aecl_ShopOrders />} />
+              <Route path="/orders/:id" element={<Aecl_ShopOrder />} />
+            </Route>
+            <Route element={<Aecg_RequirePermission strPermission="product.manage" />}>
+              <Route path="/products" element={<Aecl_ShopManage />} />
+            </Route>
             <Route path="/profile" element={<Aecl_Profile />} />
             <Route path="/procedure" element={<Aecl_Procedure />}>
               <Route index element={<Navigate to="init" replace />} />

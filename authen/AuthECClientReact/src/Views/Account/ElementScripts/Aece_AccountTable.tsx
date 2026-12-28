@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AecInput } from "~/Gadgets/Common/Components/Input";
 import { AecTable } from "~/Gadgets/Common/Components/Table";
 import type { CommonTableColumn } from "~/Gadgets/Common/Components/Table";
+import { SalFormatLabel } from "~/Gadgets/Aecg_Localization";
 import type { LabelTable } from "~/Gadgets/Aecg_Localization";
 import { useAppDispatch, useAppSelector } from "~/Gadgets/Aecg_Store";
 import { useDebounce } from "~/Gadgets/Aecg_UseDebounce";
@@ -18,15 +19,20 @@ type AccountTableProps = {
   // Changes when the list has to be loaded again.
   intVersion: number;
   bolCanDelete: boolean;
+  // Roles to choose from; empty = the role is only shown.
+  arrRoles: string[];
   hshLocalLabels: LabelTable;
   fncOnDelete: (objAccount: AccountDto) => void;
+  fncOnChangeRole: (objAccount: AccountDto, strRole: string) => void;
 };
 
 export function Aece_AccountTable({
   intVersion,
   bolCanDelete,
+  arrRoles,
   hshLocalLabels,
   fncOnDelete,
+  fncOnChangeRole,
 }: AccountTableProps) {
   const fncDispatch = useAppDispatch();
   const arrRows = useAppSelector(selectAccountRows);
@@ -39,7 +45,27 @@ export function Aece_AccountTable({
     () => [
       { strKey: "fullName", strTitle: hshLocalLabels.RTXT_COL_FULL_NAME },
       { strKey: "email", strTitle: hshLocalLabels.RTXT_COL_EMAIL },
-      { strKey: "role", strTitle: hshLocalLabels.RTXT_COL_ROLE },
+      {
+        strKey: "role",
+        strTitle: hshLocalLabels.RTXT_COL_ROLE,
+        renderCell: (objRow) =>
+          arrRoles.length === 0 ? (
+            objRow.role
+          ) : (
+            <select
+              className="account-role"
+              aria-label={SalFormatLabel(hshLocalLabels.RTXT_ROLE_OF, objRow.email)}
+              value={objRow.role}
+              onChange={(objEvent) => fncOnChangeRole(objRow, objEvent.target.value)}
+            >
+              {arrRoles.map((strRole) => (
+                <option key={strRole} value={strRole}>
+                  {strRole}
+                </option>
+              ))}
+            </select>
+          ),
+      },
       {
         strKey: "isActive",
         strTitle: hshLocalLabels.RTXT_COL_STATUS,
@@ -54,7 +80,7 @@ export function Aece_AccountTable({
         ),
       },
     ],
-    [hshLocalLabels],
+    [hshLocalLabels, arrRoles, fncOnChangeRole],
   );
 
   useEffect(() => {

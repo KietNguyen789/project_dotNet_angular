@@ -43,7 +43,7 @@ export function Aecl_Shell() {
   return (
     <div className="shell">
       <Aece_ShellSidebar
-        arrItems={filterMenu(arrPermissions)}
+        arrItems={filterMenu(arrPermissions, objUser?.role)}
         bolOpen={bolMenuOpen}
         hshLocalLabels={hshLocalLabels}
         onNavigate={() => setBolMenuOpen(false)}

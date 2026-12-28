@@ -9,6 +9,7 @@ Which techniques this project uses, where to find them, and what was left out on
 | Access token with issuer, audience and signature checks | `authen/extensions/JWTExtension.cs` |
 | Refresh token that changes at every use, stored as a hash | `authen.system.data/DataAccess/sys_user_repo.cs` |
 | Password hashing with PBKDF2, old hashes replaced at sign-in | `authen.common/Security/PasswordHasher.cs` |
+| Roles created by an administrator | `sys_permission_repo.cs`, `Aece_PermissionRoleDialog.tsx` |
 | Permissions per role, stored as data | `authen.common/Security/PermissionAuthorization.cs`, `Views/Permission` |
 | Access by ownership: users only reach their own documents and jobs | `p_procedure_repo.cs`, `JobQueue.cs` |
 | Rate limits per address (sign-in) and per user (assistant) | `authen/extensions/FeatureExtension.cs` |
@@ -22,6 +23,18 @@ Which techniques this project uses, where to find them, and what was left out on
 | Import in two steps: preview, then save with a second check | `sys_reportController.cs`, `Aece_AccountImportDialog.tsx` |
 | Drawn signature stamped on a PDF (signature_pad, PDFsharp) | `Aece_ProcedureSignaturePad.tsx`, `PdfSignatureStamper.cs` |
 | Queue, worker and progress for long tasks | `authen.common/Jobs` |
+
+## Shop
+
+Details, measurements and a deadlock to try: [shop.md](shop.md).
+
+| Technique | Where |
+| --- | --- |
+| Transactions, row locks, deadlock retry | `ShopDatabase.cs`, `shop_order_repo.cs` |
+| Optimistic concurrency with a version number | `shop_product_repo.cs` |
+| Idempotent orders and payments | `shop_order_repo.cs`, `PaymentService.cs` |
+| Keyset pagination, trigram and partial indexes | `shop_product_repo.cs`, `shop_schema.sql` |
+| Worker that returns the stock of unpaid orders | `OrderWorker.cs` |
 
 ## AI
 
@@ -60,8 +73,8 @@ Which techniques this project uses, where to find them, and what was left out on
 
 | Pattern | Example |
 | --- | --- |
-| Strategy | Password hash formats, chat responders, document types |
-| Facade | `ChatService` |
+| Strategy | Password hash formats, chat responders, document types, payment methods |
+| Facade | `ChatService`, `PaymentService` |
 | Decorator (attribute filter) | `[Audit("document.sign")]` |
 | Producer and consumer | `JobQueue`, `JobWorker` |
 | Repository | `*_repo.cs` |
@@ -79,6 +92,6 @@ Which techniques this project uses, where to find them, and what was left out on
 | SignalR | The assistant uses server-sent events and an export is polled, so no two-way channel is needed |
 | SFTP, mTLS, Polly | There is no external partner system. The one external call, the model, has its own circuit breaker |
 | SpreadJS, Aspose, DevExpress | Commercial licences |
-| SQL Server, SSRS, Analysis Services | The data is in MongoDB |
+| SQL Server, SSRS, Analysis Services | The data is in MongoDB, and the shop uses PostgreSQL |
 | WebForms, classic ASP, COM+, VB6 | Techniques to maintain old systems, not to build new ones |
 | Feature flags, multi-tenancy | One customer and one release line |

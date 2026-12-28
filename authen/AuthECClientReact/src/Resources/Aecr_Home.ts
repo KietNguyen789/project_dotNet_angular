@@ -25,6 +25,9 @@ const hshHomeLabels: ResourceBundle = {
     RTXT_MENU_PERMISSION_DESC:
       "Choose what each role may do. No deployment needed.",
     RTXT_MENU_AUDIT_DESC: "See who did what, when, and how it ended.",
+    RTXT_MENU_SHOP_DESC: "See products and buy them.",
+    RTXT_MENU_ORDERS_DESC: "Follow and pay your orders.",
+    RTXT_MENU_PRODUCTS_DESC: "Post products one by one or from Excel.",
     RTXT_TECH_PERMISSION: "Permissions from data",
     RTXT_TECH_PERMISSION_DESC:
       "An ASP.NET Core policy provider checks each request against the role's stored permissions.",
@@ -65,6 +68,9 @@ const hshHomeLabels: ResourceBundle = {
     RTXT_MENU_PERMISSION_DESC:
       "Chọn quyền cho từng vai trò, không cần triển khai lại.",
     RTXT_MENU_AUDIT_DESC: "Xem ai đã làm gì, khi nào, kết quả ra sao.",
+    RTXT_MENU_SHOP_DESC: "Xem và mua sản phẩm.",
+    RTXT_MENU_ORDERS_DESC: "Theo dõi và thanh toán đơn hàng.",
+    RTXT_MENU_PRODUCTS_DESC: "Đăng sản phẩm từng cái hoặc từ Excel.",
     RTXT_TECH_PERMISSION: "Phân quyền theo dữ liệu",
     RTXT_TECH_PERMISSION_DESC:
       "Policy provider của ASP.NET Core kiểm tra từng request theo quyền đã lưu của vai trò.",
@@ -102,6 +108,9 @@ const hshHomeLabels: ResourceBundle = {
     RTXT_MENU_USERS_DESC: "アカウントの検索、Excelの取り込みと出力。",
     RTXT_MENU_PERMISSION_DESC: "役割ごとの権限を再デプロイなしで変更。",
     RTXT_MENU_AUDIT_DESC: "誰がいつ何をしたかを確認。",
+    RTXT_MENU_SHOP_DESC: "商品を見て購入できます。",
+    RTXT_MENU_ORDERS_DESC: "注文の確認と支払い。",
+    RTXT_MENU_PRODUCTS_DESC: "商品を1件ずつ、またはExcelから登録。",
     RTXT_TECH_PERMISSION: "データで管理する権限",
     RTXT_TECH_PERMISSION_DESC: "ASP.NET Coreのポリシープロバイダーが、保存された権限で各リクエストを検証します。",
     RTXT_TECH_JOB: "バックグラウンド処理",

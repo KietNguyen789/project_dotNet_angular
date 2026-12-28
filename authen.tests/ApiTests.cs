@@ -88,6 +88,9 @@ namespace authen.tests
         [InlineData("GET", "/sys_audit.ctr/get_list")]
         [InlineData("GET", "/sys_permission.ctr/get_matrix")]
         [InlineData("POST", "/sys_report.ctr/export_users")]
+        [InlineData("POST", "/sys_permission.ctr/create_role")]
+        [InlineData("GET", "/shop_product.ctr/get_managed_list")]
+        [InlineData("GET", "/shop_order.ctr/get_my_orders")]
         [InlineData("POST", "/mcp")]
         public async Task Protected_actions_need_a_login_and_the_permission(string method, string url)
         {
@@ -98,6 +101,20 @@ namespace authen.tests
             if (url == "/mcp") Assert.NotEqual(HttpStatusCode.Forbidden, asUser);
             else Assert.Equal(HttpStatusCode.Forbidden, asUser);
         }
+
+        // 503 = allowed, but this test host has no PostgreSQL.
+        [Theory]
+        [InlineData("Customer", "/shop_product.ctr/get_list", HttpStatusCode.ServiceUnavailable)]
+        [InlineData("Customer", "/shop_order.ctr/get_my_orders", HttpStatusCode.ServiceUnavailable)]
+        [InlineData("Customer", "/shop_product.ctr/get_managed_list", HttpStatusCode.Forbidden)]
+        [InlineData("Customer", "/sys_user.ctr/getListUse", HttpStatusCode.Forbidden)]
+        [InlineData("Shopkeeper", "/shop_product.ctr/get_managed_list", HttpStatusCode.ServiceUnavailable)]
+        [InlineData("Shopkeeper", "/shop_order.ctr/get_my_orders", HttpStatusCode.Forbidden)]
+        [InlineData("Shopkeeper", "/sys_user.ctr/getElementById", HttpStatusCode.Forbidden)]
+        [InlineData("Admin", "/shop_product.ctr/get_managed_list", HttpStatusCode.ServiceUnavailable)]
+        [InlineData("Admin", "/shop_order.ctr/get_my_orders", HttpStatusCode.ServiceUnavailable)]
+        public async Task Each_role_reaches_only_its_own_actions(string role, string url, HttpStatusCode expected) =>
+            Assert.Equal(expected, (await Client(role).GetAsync(url)).StatusCode);
 
         [Fact]
         public async Task Token_of_another_issuer_is_refused()

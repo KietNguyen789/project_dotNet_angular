@@ -1,11 +1,16 @@
-import { useMemo, useState } from "react";
-import { SalAjxDeleteAccount } from "~/Controller/Account/Aecc_Account";
+import { useCallback, useMemo, useState } from "react";
+import {
+  SalAjxDeleteAccount,
+  SalAjxUpdateAccountRole,
+} from "~/Controller/Account/Aecc_Account";
+import { SalAjxGetPermissionMatrix } from "~/Controller/Permission/Aecc_Permission";
 import { SalAjxExportUsers } from "~/Controller/Report/Aecc_Report";
 import { AecButton } from "~/Gadgets/Common/Components/Button";
 import { AecDialog } from "~/Gadgets/Common/Components/Dialog";
 import { SalDownloadBase64File } from "~/Gadgets/Aecg_File";
 import { SalFormatLabel, SalGetLocalLabels } from "~/Gadgets/Aecg_Localization";
 import { useAppSelector } from "~/Gadgets/Aecg_Store";
+import { useRequest } from "~/Gadgets/Aecg_UseRequest";
 import type { AccountDto } from "~/Models/Account/Aecm_Account";
 import { STR_ACCOUNT_RESOURCE } from "~/Resources/Aecr_Account";
 import { selectAuthUser } from "~/Store/Auth/Aecu_AuthSelector";
@@ -25,6 +30,33 @@ export function Aecl_Account() {
   const [objDeleting, setObjDeleting] = useState<AccountDto | null>(null);
   const [strNotice, setStrNotice] = useState("");
   const [strError, setStrError] = useState("");
+
+  // Only an administrator may change a role.
+  const { objData: arrLoadedRoles } = useRequest(
+    useCallback(
+      async () =>
+        bolIsAdmin
+          ? (await SalAjxGetPermissionMatrix()).arrRoles.map((objRole) => objRole.strRole)
+          : [],
+      [bolIsAdmin],
+    ),
+  );
+  const arrRoles = useMemo(() => arrLoadedRoles ?? [], [arrLoadedRoles]);
+
+  const handleChangeRole = useCallback(
+    async (objAccount: AccountDto, strRole: string) => {
+      setStrNotice("");
+      setStrError("");
+      try {
+        await SalAjxUpdateAccountRole(String(objAccount.id), strRole);
+        setIntVersion((intPrevious) => intPrevious + 1);
+        setStrNotice(SalFormatLabel(hshLocalLabels.RTXT_ROLE_DONE, objAccount.email, strRole));
+      } catch (ex) {
+        setStrError(ex instanceof Error ? ex.message : String(ex));
+      }
+    },
+    [hshLocalLabels],
+  );
 
   async function runTask(fncTask: () => Promise<string>) {
     setStrNotice("");
@@ -96,8 +128,10 @@ export function Aecl_Account() {
       <Aece_AccountTable
         intVersion={intVersion}
         bolCanDelete={bolIsAdmin}
+        arrRoles={arrRoles}
         hshLocalLabels={hshLocalLabels}
         fncOnDelete={setObjDeleting}
+        fncOnChangeRole={handleChangeRole}
       />
 
       {bolImportOpen ? (

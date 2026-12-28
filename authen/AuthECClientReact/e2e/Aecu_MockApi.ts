@@ -7,10 +7,20 @@ const arrPermissions = [
   "audit.view",
   "permission.manage",
   "ai.use",
+  "user.view",
+  "product.view",
+  "product.manage",
+  "order.create",
 ];
 const arrUserPermissions = ["report.view", "ai.use"];
+const hshRolePermissions: Record<MockRole, string[]> = {
+  Admin: arrPermissions,
+  User: arrUserPermissions,
+  Shopkeeper: ["product.view", "product.manage"],
+  Customer: ["product.view", "order.create"],
+};
 
-export type MockRole = "Admin" | "User";
+export type MockRole = "Admin" | "User" | "Shopkeeper" | "Customer";
 export type MockReply = { status?: number; json?: unknown; body?: string; contentType?: string };
 export type MockHandler = (objRequest: { strBody: string; objParams: URLSearchParams }) => MockReply;
 
@@ -37,7 +47,7 @@ export async function mockApi(
     refresh_token: () => ({ json: getSession(strRole) }),
     logout: () => ({ json: { message: "ok" } }),
     get_my_permissions: () => ({
-      json: strRole === "Admin" ? arrPermissions : arrUserPermissions,
+      json: hshRolePermissions[strRole],
     }),
     get_matrix: () => ({
       json: {

@@ -1,6 +1,7 @@
 using authen.common.BaseClass;
 using authen.extensions;
 using authen.procedure.web.MenuAndRole;
+using authen.shop.web.MenuAndRole;
 using authen.system.web.MenuAndRole;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
@@ -31,7 +32,8 @@ Kernel kernel = kernelBuilder.Build();
 
 // ── Controller registry ──────────────────────────────────────────────────────
 var arrListControllers = SystemListController.list_controller
-    .Concat(ProcedureListController.list_controller).ToList();
+    .Concat(ProcedureListController.list_controller)
+    .Concat(ShopListController.list_controller).ToList();
 ListController.list = [.. arrListControllers];
 foreach (var controller in arrListControllers)
 {
@@ -53,6 +55,7 @@ builder.Services
     .addCacheService(builder.Configuration)
     .addSwaggerServices()
     .addFeatureServices()
+    .addShopServices(builder.Configuration)
     ;
 // method 2
 // builder.Services.AddKernel()

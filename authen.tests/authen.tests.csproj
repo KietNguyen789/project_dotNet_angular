@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\authen.Database\Postgres\shop_schema.sql" Link="shop_schema.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\authen\authen.csproj" />
   </ItemGroup>
 

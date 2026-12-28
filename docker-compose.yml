@@ -7,6 +7,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Production
       # Override connection strings để trỏ đến các service trong Docker network
       - ConnectionStrings__MongoDB=mongodb://mongo:27017/
+      - ConnectionStrings__Postgres=Host=postgres;Database=shop;Username=shop;Password=shop
       - RedisConfiguration__Enable=true
       - RedisConfiguration__ConnectionString=redis
       # Giữ nguyên JWT settings từ appsettings.json, hoặc override ở đây
@@ -15,6 +16,8 @@ services:
       mongo:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
     restart: unless-stopped
 
@@ -26,6 +29,23 @@ services:
       - mongo_data:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Orders and products. The schema is loaded when the volume is created.
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_DB=shop
+      - POSTGRES_USER=shop
+      - POSTGRES_PASSWORD=shop
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./authen.Database/Postgres/shop_schema.sql:/docker-entrypoint-initdb.d/shop_schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "shop", "-d", "shop"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -43,4 +63,5 @@ services:
     restart: unless-stopped
 
 volumes:
+  postgres_data:
   mongo_data:

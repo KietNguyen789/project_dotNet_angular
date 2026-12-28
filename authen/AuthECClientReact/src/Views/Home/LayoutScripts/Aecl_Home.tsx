@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { SalFormatLabel, SalGetLocalLabels } from "~/Gadgets/Aecg_Localization";
 import { useAppSelector } from "~/Gadgets/Aecg_Store";
-import { filterMenu } from "~/Models/Shell/Aecm_Shell";
+import { filterMenu, STR_CUSTOMER_ROLE } from "~/Models/Shell/Aecm_Shell";
 import { STR_HOME_RESOURCE } from "~/Resources/Aecr_Home";
 import { selectAuthUser } from "~/Store/Auth/Aecu_AuthSelector";
 import { selectPermissions } from "~/Store/Permission/Aecu_PermissionSelector";
@@ -15,9 +15,12 @@ const arrTechniques = ["PERMISSION", "JOB", "IMPORT", "AI", "SECURITY", "QUALITY
 export function Aecl_Home() {
   const hshLocalLabels = useMemo(() => SalGetLocalLabels(STR_HOME_RESOURCE), []);
   const objUser = useAppSelector(selectAuthUser);
-  const arrItems = filterMenu(useAppSelector(selectPermissions)).filter(
+  const arrItems = filterMenu(useAppSelector(selectPermissions), objUser?.role).filter(
     (objItem) => objItem.strPath !== "/",
   );
+
+  // This page is about documents; a customer starts in the shop.
+  if (objUser?.role === STR_CUSTOMER_ROLE) return <Navigate to="/shop" replace />;
 
   return (
     <div className="page">

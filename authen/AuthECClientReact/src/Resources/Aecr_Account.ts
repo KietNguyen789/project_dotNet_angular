@@ -41,6 +41,8 @@ const hshAccountLabels: ResourceBundle = {
     RTXT_DELETE_CONFIRM:
       "{0} will no longer be able to sign in. The account and its documents are kept.",
     RTXT_DELETE_DONE: "Locked {0}",
+    RTXT_ROLE_OF: "Role of {0}",
+    RTXT_ROLE_DONE: "{0} is now {1}. It applies at the next sign-in, or within one hour.",
     RTXT_CANCEL: "Cancel",
     RTXT_CLOSE: "Close",
   },
@@ -80,6 +82,8 @@ const hshAccountLabels: ResourceBundle = {
     RTXT_DELETE_CONFIRM:
       "{0} sẽ không đăng nhập được nữa. Tài khoản và tài liệu vẫn được giữ.",
     RTXT_DELETE_DONE: "Đã khóa {0}",
+    RTXT_ROLE_OF: "Vai trò của {0}",
+    RTXT_ROLE_DONE: "{0} đã có vai trò {1}. Có hiệu lực ở lần đăng nhập sau, hoặc trong vòng một giờ.",
     RTXT_CANCEL: "Hủy",
     RTXT_CLOSE: "Đóng",
   },
@@ -117,6 +121,8 @@ const hshAccountLabels: ResourceBundle = {
     RTXT_DELETE_TITLE: "このアカウントをロックしますか？",
     RTXT_DELETE_CONFIRM: "{0}はログインできなくなります。アカウントと文書は残ります。",
     RTXT_DELETE_DONE: "{0}をロックしました",
+    RTXT_ROLE_OF: "{0}の役割",
+    RTXT_ROLE_DONE: "{0}の役割を{1}に変更しました。次回ログイン時、または1時間以内に反映されます。",
     RTXT_CANCEL: "キャンセル",
     RTXT_CLOSE: "閉じる",
   },

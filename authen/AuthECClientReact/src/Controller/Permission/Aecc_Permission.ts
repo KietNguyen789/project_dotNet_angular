@@ -12,6 +12,16 @@ export async function SalAjxGetPermissionMatrix(): Promise<PermissionMatrixDto> 
   return await http<PermissionMatrixDto>("/sys_permission.ctr/get_matrix");
 }
 
+export async function SalAjxCreateRole(
+  strRole: string,
+  arrPermissions: PermissionName[],
+): Promise<void> {
+  await http("/sys_permission.ctr/create_role", {
+    method: "POST",
+    body: JSON.stringify({ strRole, arrPermissions }),
+  });
+}
+
 export async function SalAjxSaveRolePermissions(
   strRole: string,
   arrPermissions: PermissionName[],

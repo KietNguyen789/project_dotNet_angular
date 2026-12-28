@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AecButton } from "~/Gadgets/Common/Components/Button";
 import type { LabelTable } from "~/Gadgets/Aecg_Localization";
-import { togglePermission } from "~/Models/Permission/Aecm_Permission";
+import { getPermissionLabelKey, togglePermission } from "~/Models/Permission/Aecm_Permission";
 import type {
   PermissionMatrixDto,
   PermissionName,
@@ -20,10 +20,6 @@ export function Aece_PermissionMatrix({
 }: PermissionMatrixProps) {
   const [arrRoles, setArrRoles] = useState(objMatrix.arrRoles);
   const [strSavingRole, setStrSavingRole] = useState("");
-
-  // "user.export" -> "RTXT_PERM_USER_EXPORT"
-  const getLabelKey = (strPermission: PermissionName) =>
-    `RTXT_PERM_${strPermission.replace(".", "_").toUpperCase()}`;
 
   function handleToggle(strRole: string, strPermission: PermissionName) {
     setArrRoles((arrPrevious) =>
@@ -61,14 +57,14 @@ export function Aece_PermissionMatrix({
           {objMatrix.arrPermissions.map((strPermission) => (
             <tr key={strPermission}>
               <th scope="row">
-                {hshLocalLabels[getLabelKey(strPermission)]}
+                {hshLocalLabels[getPermissionLabelKey(strPermission)]}
                 <code>{strPermission}</code>
               </th>
               {arrRoles.map((objRole) => (
                 <td key={objRole.strRole}>
                   <input
                     type="checkbox"
-                    aria-label={`${objRole.strRole}: ${hshLocalLabels[getLabelKey(strPermission)]}`}
+                    aria-label={`${objRole.strRole}: ${hshLocalLabels[getPermissionLabelKey(strPermission)]}`}
                     checked={objRole.arrPermissions.includes(strPermission)}
                     disabled={objRole.bolLocked}
                     onChange={() => handleToggle(objRole.strRole, strPermission)}

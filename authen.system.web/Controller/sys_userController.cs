@@ -58,7 +58,7 @@ namespace authen.system.web.Controller
                 model.db.date_of_birth = model.date_of_birth;
                 model.db.PasswordHash = hash;
                 model.db.PasswordSalt = salt;
-                model.db.role = "User";
+                model.db.role = Roles.Customer;
                 model.db.isActive = true;
                 model.db.createdAt = DateTime.UtcNow;
 
@@ -231,8 +231,8 @@ namespace authen.system.web.Controller
                 var role = user.role;
                 if (!string.IsNullOrEmpty(db.role) && db.role != user.role)
                 {
-                    if (db.role != "Admin" && db.role != "User")
-                        return BadRequest(new { message = "Role must be 'Admin' or 'User'." });
+                    if (!await RoleExists(db.role))
+                        return BadRequest(new { message = "Unknown role." });
                     if (!isAdmin && _repo.HasAdmin())
                         return StatusCode(403, new { message = "Only an Admin can change the role." });
                     role = model.db.role;
@@ -287,7 +287,7 @@ namespace authen.system.web.Controller
 
         // ── User list + Dashboard ──────────────────────────────────────────────
 
-        [Authorize]
+        [HasPermission(Permissions.UserView)]
         [HttpGet]
         public IActionResult getListUse([FromQuery] int page = 1, [FromQuery] int pageSize = 10,
             [FromQuery] string? search = null)
@@ -296,7 +296,7 @@ namespace authen.system.web.Controller
             return Ok(result);
         }
 
-        [Authorize]
+        [HasPermission(Permissions.UserView)]
         [HttpGet]
         public IActionResult getElementById([FromQuery] string email = "")
         {
@@ -330,8 +330,8 @@ namespace authen.system.web.Controller
         public async Task<IActionResult> update_role(string id, [FromBody] JObject json)
         {
             var role = json["role"]?.ToString();
-            if (role != "Admin" && role != "User")
-                return BadRequest(new { message = "Role must be 'Admin' or 'User'." });
+            if (role == null || !await RoleExists(role))
+                return BadRequest(new { message = "Unknown role." });
             await _repo.UpdateRole(id, role);
             return Ok(new { message = "Role updated." });
         }
@@ -359,6 +359,9 @@ namespace authen.system.web.Controller
         }
 
         // ── Helpers ────────────────────────────────────────────────────────────
+
+        private async Task<bool> RoleExists(string role) =>
+            (await new sys_permission_repo(_context).GetRolesAsync()).Contains(role);
 
         private string GenerateAccessToken(authen.Database.System.User user)
         {

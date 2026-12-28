@@ -1,4 +1,5 @@
 using authen.procedure.web.Controller;
+using authen.shop.web.Controller;
 using authen.system.web.Controller;
 
 namespace authen.extensions
@@ -12,6 +13,7 @@ namespace authen.extensions
             services.AddControllers()
                 .AddApplicationPart(typeof(sys_userController).Assembly)
                 .AddApplicationPart(typeof(p_procedureController).Assembly)
+                .AddApplicationPart(typeof(shop_productController).Assembly)
                 .AddNewtonsoftJson();
             return services;
         }
