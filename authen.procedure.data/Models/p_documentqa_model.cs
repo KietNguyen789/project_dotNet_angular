@@ -71,5 +71,5 @@ namespace authen.procedure.data.Models
 
     // Score 0 = no word of the question is in the passage.
     public sealed record DocumentPassage(
-        string DocId, string DocName, string Location, string Text, double Score = 0, string Heading = "");
+        string DocId, string DocName, string Location, string Text, double Score = 0, string Heading = "", DateTime? updatedAt = null);
 }
